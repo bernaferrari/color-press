@@ -1,249 +1,77 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../../blocs/blocs.dart';
-import '../../util/color_util.dart';
-import '../../util/constants.dart';
-import '../../util/widget_space.dart';
+import '../../blocs/colors_cubit.dart';
+import '../../studio/palette.dart';
+import '../../studio/picker.dart';
+
+Map<String, String> exportFormats(Palette colors) {
+  final tokens = {
+    for (final role in roles) role.name: colors[role]!,
+    for (final role in roles) 'On${role.name}': inkOn(colors[role]!),
+  };
+  String lines(String Function(String name, Color color) format) =>
+      tokens.entries.map((e) => format(e.key, e.value)).join('\n');
+  int channel(double value) => (value * 255).round();
+  return {
+    'Android · colors.xml':
+        '<resources>\n${lines((n, c) => '  <color name="color$n">#${hex(c)}</color>')}\n</resources>',
+    'Android · styles.xml': lines(
+      (n, c) => '<item name="${n == 'Background' ? 'android:colorBackground' : 'color$n'}">@color/color$n</item>',
+    ),
+    'Swift': lines(
+      (n, c) =>
+          'let color$n = UIColor(red: ${channel(c.r)}/255.0, green: ${channel(c.g)}/255.0, blue: ${channel(c.b)}/255.0, alpha: 1)',
+    ),
+    'Objective-C': lines(
+      (n, c) =>
+          'UIColor *color$n = [UIColor colorWithRed:${channel(c.r)}/255.0 green:${channel(c.g)}/255.0 blue:${channel(c.b)}/255.0 alpha:1];',
+    ),
+  };
+}
 
 class const ExportColorsScreen({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ColorsCubit, ColorsState>(
-      builder: (_, state) {
-        final primary = state.rgbColorsWithBlindness[ColorType.Primary]!;
-        final background = state.rgbColorsWithBlindness[ColorType.Background]!;
-        final surface = state.rgbColorsWithBlindness[ColorType.Surface]!;
-
-        final onPrimary = state.hsluvColors[ColorType.Primary]!.lightness >= kLightnessThreshold
-            ? Colors.black
-            : Colors.white;
-
-        final onSurface = state.hsluvColors[ColorType.Surface]!.lightness >= kLightnessThreshold
-            ? Colors.black
-            : Colors.white;
-
-        final onBackground = state.hsluvColors[ColorType.Background]!.lightness >= kLightnessThreshold
-            ? Colors.black
-            : Colors.white;
-
-        return Scaffold(
-          appBar: AppBar(title: const Text("Export Colors")),
-          backgroundColor: background,
-          body: SingleChildScrollView(
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 818),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: spaceColumn(24, [
-                    const SizedBox(),
-                    _CardTitle(primary, background, surface, onPrimary, onBackground, onSurface, "Flutter"),
-                    _CardTitle(
-                      primary,
-                      background,
-                      surface,
-                      onPrimary,
-                      onBackground,
-                      onSurface,
-                      "Android (colors.xml)",
+    final colors = context.watch<ColorsCubit>().state.rgbColors;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Platform colors')),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 800),
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              for (final entry in exportFormats(colors).entries) ...[
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(entry.key, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
                     ),
-                    _CardTitle(
-                      primary,
-                      background,
-                      surface,
-                      onPrimary,
-                      onBackground,
-                      onSurface,
-                      "Android (styles.xml)",
+                    IconButton(
+                      tooltip: 'Copy ${entry.key}',
+                      icon: const Icon(Icons.copy_rounded),
+                      onPressed: () async {
+                        await Clipboard.setData(ClipboardData(text: entry.value));
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context)
+                            ..clearSnackBars()
+                            ..showSnackBar(SnackBar(content: Text('${entry.key} copied')));
+                        }
+                      },
                     ),
-                    _CardTitle(primary, background, surface, onPrimary, onBackground, onSurface, "iOS (Swift)"),
-                    _CardTitle(primary, background, surface, onPrimary, onBackground, onSurface, "iOS (Objective C)"),
-                    _CardTitle(primary, background, surface, onPrimary, onBackground, onSurface, "Hex List"),
-                  ]),
+                  ],
                 ),
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
-
-class const _CardTitle(
-  final Color primary,
-  final Color background,
-  final Color surface,
-  final Color onPrimary,
-  final Color onSurface,
-  final Color onBackground,
-  final String kind,
-) extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Text(
-          kind,
-          style: GoogleFonts.firaSans(textStyle: Theme.of(context).textTheme.titleLarge!.copyWith(color: onBackground)),
-        ),
-        _ExportRow(primary, background, surface, onPrimary, onBackground, onSurface, kind),
-      ],
-    );
-  }
-}
-
-class const _ExportRow(
-  final Color primary,
-  final Color background,
-  final Color surface,
-  final Color onPrimary,
-  final Color onBackground,
-  final Color onSurface,
-  final String kind,
-) extends StatelessWidget {
-  String generateUIColor(Color color) {
-    return """UIColor(red: ${(color.r * 255).round()} / 255.0, green: ${(color.g * 255).round()} / 255.0, blue: ${(color.b * 255).round()} / 255.0, alpha: 1.0)""";
-  }
-
-  String retrieveString() {
-    if (kind == "Android (styles.xml)") {
-      return '''
-<item name="colorPrimary">${primary.toHexStr()}</item>
-<item name="colorSecondary">${primary.toHexStr()}</item>
-<item name="colorBackground">${background.toHexStr()}</item>
-<item name="colorSurface">${surface.toHexStr()}</item>
-
-<item name="colorOnPrimary">${onPrimary.toHexStr()}</item>
-<item name="colorOnBackground">${onBackground.toHexStr()}</item>
-<item name="colorOnSurface">${onSurface.toHexStr()}</item>''';
-    } else if (kind == "Android (colors.xml)") {
-      return '''
-<color name="colorPrimary">${primary.toHexStr()}</color>
-<color name="colorSecondary">${primary.toHexStr()}</color>
-<color name="colorBackground">${background.toHexStr()}</color>
-<color name="colorSurface">${surface.toHexStr()}</color>
-
-<color name="colorOnPrimary">${onPrimary.toHexStr()}</color>
-<color name="colorOnBackground">${onBackground.toHexStr()}</color>
-<color name="colorOnSurface">${onSurface.toHexStr()}</color>''';
-    } else if (kind == "Flutter") {
-      final String light = onBackground == Colors.white ? "dark" : "light";
-
-      return '''
-ColorScheme.$light(
-    primary: $primary,
-    secondary: $primary,
-    background: $background,
-    surface: $surface,
-    
-    onPrimary: $onPrimary,
-    onBackground: $onBackground,
-    onSurface: $onSurface,
-)''';
-    } else if (kind == "iOS (Swift)") {
-      return '''
-let colorScheme = MDCSemanticColorScheme()
-
-colorScheme.primaryColor = ${generateUIColor(primary)}
-
-colorScheme.secondaryColor = ${generateUIColor(primary)}
-
-colorScheme.backgroundColor = ${generateUIColor(background)}
-
-colorScheme.surfaceColor = ${generateUIColor(surface)}
-
-
-colorScheme.onPrimaryColor = ${generateUIColor(onPrimary)}
-
-colorScheme.onBackgroundColor = ${generateUIColor(onBackground)}
-
-colorScheme.onSurfaceColor = ${generateUIColor(onSurface)}
-''';
-    } else if (kind == "iOS (Objective C)") {
-      return '''
-// A helper method for creating colors from hex values.
-static UIColor *ColorFromRGB(uint32_t colorValue) {
-  return [[UIColor alloc] initWithRed:(CGFloat)(((colorValue >> 16) & 0xFF) / 255.0)
-                                green:(CGFloat)(((colorValue >> 8) & 0xFF) / 255.0)
-                                 blue:(CGFloat)((colorValue & 0xFF) / 255.0) alpha:1];
-}
-
-MDCSemanticColorScheme *colorScheme = [[MDCSemanticColorScheme alloc] initWithDefaults:MDCColorSchemeDefaultsMaterial201804];
-
-colorScheme.primaryColor = ColorFromRGB(0x${primary.toStr()});
-colorScheme.secondaryColor = colorScheme.primaryColor;
-colorScheme.backgroundColor = ColorFromRGB(0x${background.toStr()});
-colorScheme.surfaceColor = ColorFromRGB(0x${surface.toStr()});
-
-colorScheme.onPrimaryColor = ColorFromRGB(0x${onPrimary.toStr()});
-colorScheme.onBackgroundColor = ColorFromRGB(0x${onBackground.toStr()});
-colorScheme.onSurfaceColor = ColorFromRGB(0x${onSurface.toStr()});
-''';
-    } else if (kind == "Hex List") {
-      return "${primary.toHexStr()}, ${surface.toHexStr()}, ${background.toHexStr()}, ${onPrimary.toHexStr()}, ${onSurface.toHexStr()}, ${onBackground.toHexStr()}";
-    }
-
-    return "";
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final retrievedText = retrieveString();
-
-    return Card(
-      color: surface,
-      margin: const EdgeInsets.all(16.0),
-      clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: <Widget>[
-            SizedBox(
-              width: double.infinity,
-              child: SelectableText(
-                retrievedText,
-                style: GoogleFonts.firaSans(fontSize: 14, textStyle: TextStyle(color: onSurface)),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                    ),
-                    label: const Text("Copy"),
-                    icon: const Icon(Icons.content_copy_rounded, size: 16),
-                    onPressed: () {
-                      Clipboard.setData(ClipboardData(text: retrievedText));
-
-                      ScaffoldMessenger.maybeOf(context)!.hideCurrentSnackBar();
-                      final snackBar = SnackBar(
-                        content: Text('$kind copied!'),
-                        duration: const Duration(milliseconds: 1000),
-                      );
-                      ScaffoldMessenger.maybeOf(context)!.showSnackBar(snackBar);
-                    },
-                  ),
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  margin: const EdgeInsets.only(bottom: 20),
+                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), color: const Color(0xffefefec)),
+                  child: SelectableText(entry.value, style: mono),
                 ),
-                //                SizedBox(width: 16),
-                //                Expanded(
-                //                  child: RaisedButton.icon(
-                //                    label: Text("Share"),
-                //                    icon: Icon(Icons.share_rounded, size: 16),
-                //                    color: primary,
-                //                    textColor: onPrimary,
-                //                    onPressed: () {},
-                //                  ),
-                //                ),
               ],
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

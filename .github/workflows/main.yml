@@ -14,4 +14,6 @@ jobs:
           flutter-version: a7332952da911b544f42896b000fd1362565f7d0
       - run: flutter config --enable-web
       - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
       - run: flutter build web

@@ -126,47 +126,28 @@ class ColorsCubit(ColorBlindnessCubit colorBlindnessCubit, ColorsState initialSt
 
     final selectedLocal = selected ?? state.selected;
 
-    final allLuv = Map<ColorType, HSLuvColor>.from(state.hsluvColors);
-    final allRgb = Map<ColorType, Color>.from(state.rgbColors);
-
-    if (rgbColor != null && hsLuvColor != null) {
-      allLuv[selectedLocal] = hsLuvColor;
-      allRgb[selectedLocal] = rgbColor;
-    } else if (rgbColor != null) {
-      allLuv[selectedLocal] = HSLuvColor.fromColor(rgbColor);
-      allRgb[selectedLocal] = rgbColor;
-    } else {
-      allLuv[selectedLocal] = hsLuvColor!;
-      allRgb[selectedLocal] = hsLuvColor.toColor();
-    }
-
-    _updateLocked(state, allRgb);
-
+    final rgb = previewColor(selectedLocal, rgbColor ?? hsLuvColor!.toColor());
+    final luv = _convertToHSLuv(rgb);
+    if (hsLuvColor != null) luv[selectedLocal] = hsLuvColor;
     emit(
       state.copyWith(
-        rgbColors: allRgb,
-        hsluvColors: allLuv,
-        rgbColorsWithBlindness: _getBlindness(allRgb, state.blindnessSelected),
+        rgbColors: rgb,
+        hsluvColors: luv,
+        rgbColorsWithBlindness: _getBlindness(rgb, state.blindnessSelected),
         selected: selectedLocal,
+        locked: {...state.locked}..remove(selectedLocal),
       ),
     );
   }
 
-  void updateRgbColor({ColorType? selected, required Color rgbColor}) {
-    final selectedLocal = selected ?? state.selected;
-
-    final allRgb = Map<ColorType, Color>.from(state.rgbColors);
-    allRgb[selectedLocal] = rgbColor;
-
-    emit(
-      state.copyWith(
-        rgbColors: allRgb,
-        hsluvColors: _convertToHSLuv(allRgb),
-        rgbColorsWithBlindness: _getBlindness(allRgb, state.blindnessSelected),
-        selected: selectedLocal,
-      ),
-    );
+  Map<ColorType, Color> previewColor(ColorType role, Color color) {
+    final result = {...state.rgbColors, role: color};
+    _updateLocked(state, result, except: role);
+    return result;
   }
+
+  void updateRgbColor({ColorType? selected, required Color rgbColor}) =>
+      updateColor(selected: selected, rgbColor: rgbColor);
 
   void updateBlindness(int blindnessSelected) {
     emit(
@@ -183,18 +164,11 @@ class ColorsCubit(ColorBlindnessCubit colorBlindnessCubit, ColorsState initialSt
 
   // todo add a settings bloc that retrieve the preference shuffle and already shuffles.
   void updateAllColors({bool ignoreLock = false, required Map<ColorType, Color> colors}) {
-    final allRgb = Map<ColorType, Color>.from(state.rgbColors);
-
-    allRgb.forEach((title, _) {
-      if (state.locked[title] != true || ignoreLock) {
-        allRgb[title] = colors[title]!;
-      }
-    });
-
-    _updateLocked(state, allRgb);
-
+    final allRgb = Map<ColorType, Color>.from(colors);
+    if (!ignoreLock) _updateLocked(state, allRgb);
     emit(
       state.copyWith(
+        locked: ignoreLock ? {} : state.locked,
         rgbColors: allRgb,
         hsluvColors: _convertToHSLuv(allRgb),
         rgbColorsWithBlindness: _getBlindness(allRgb, state.blindnessSelected),
@@ -233,9 +207,9 @@ class ColorsCubit(ColorBlindnessCubit colorBlindnessCubit, ColorsState initialSt
   }
 
   /// update the color of the locked ones.
-  void _updateLocked(ColorsState state, Map<ColorType, Color> allRgb) {
-    for (var key in state.locked.keys) {
-      if (state.locked[key]!) {
+  void _updateLocked(ColorsState state, Map<ColorType, Color> allRgb, {ColorType? except}) {
+    for (var key in [ColorType.Background, ColorType.Surface, ColorType.Secondary]) {
+      if (key != except && state.locked[key] == true) {
         allRgb[key] = _findColor(allRgb, key);
       }
     }
@@ -246,7 +220,7 @@ class ColorsCubit(ColorBlindnessCubit colorBlindnessCubit, ColorsState initialSt
       return blendColorWithBackground(mappedList[ColorType.Primary]!);
     } else if (category == ColorType.Surface) {
       final luv = HSLuvColor.fromColor(mappedList[ColorType.Background]!);
-      return luv.withLightness(luv.lightness + 5).toColor();
+      return luv.withLightness((luv.lightness + 5).clamp(0.0, 100.0)).toColor();
     } else if (category == ColorType.Secondary) {
       // use HSV because we want imperfection.
       // HSLuv is going to have the same contrast.

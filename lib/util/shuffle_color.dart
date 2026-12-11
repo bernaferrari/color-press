@@ -197,6 +197,17 @@ Map<ColorType, Color> getRandomMaterial() {
 }
 
 Map<ColorType, Color> getRandomPreference(int? prefs) {
+  final colors = _generatePalette(prefs);
+  final bg = colors[ColorType.Background]!;
+  final surface = colors[ColorType.Surface]!;
+  if (prefs != 3 && calculateContrast(surface, bg) < 4.5) {
+    final tint = HSLuvColor.fromColor(surface);
+    colors[ColorType.Surface] = tint.withLightness(bg.computeLuminance() < .18 ? 94 : 12).toColor();
+  }
+  return colors;
+}
+
+Map<ColorType, Color> _generatePalette(int? prefs) {
   if (prefs == 0 || prefs == null) {
     return getRandomMaterialDark();
   } else if (prefs == 1) {

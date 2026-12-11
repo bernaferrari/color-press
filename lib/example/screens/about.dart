@@ -114,9 +114,7 @@ class const _ContactInfo() extends StatelessWidget {
               tooltip: "Email",
               onPressed: () async {
                 const url = 'mailto:bernaferrari2+studio@gmail.com?subject=Color%20Studio%20feedback';
-                if (await canLaunch(url)) {
-                  await launch(url);
-                } else {
+                if (!await launchUrl(Uri.parse(url)) && context.mounted) {
                   ScaffoldMessenger.of(context).hideCurrentSnackBar();
                   const snackBar = SnackBar(content: Text('Error! No email app was found.'));
                   ScaffoldMessenger.of(context).showSnackBar(snackBar);
@@ -132,7 +130,7 @@ class const _ContactInfo() extends StatelessWidget {
   }
 
   Future<void> _launchURL(String url) async {
-    await launch(url);
+    await launchUrl(Uri.parse(url));
   }
 }
 
@@ -197,7 +195,7 @@ class const ShuffleDarkSection({super.key}) extends StatelessWidget {
     return ValueListenableBuilder(
       valueListenable: Hive.box<dynamic>("settings").listenable(),
       builder: (BuildContext context, Box box, Widget? widget) {
-        final int? selected = box.get("shuffle", defaultValue: 0);
+        final int? selected = box.get("shuffle", defaultValue: 2);
         final primary = Theme.of(context).colorScheme.onSurface;
 
         return Column(
@@ -230,45 +228,24 @@ class const ShuffleDarkSection({super.key}) extends StatelessWidget {
                 ),
               ),
             ),
-            RadioListTile(
-              title: const Text("Material Dark"),
-              value: 0,
-              activeColor: primary,
+            RadioGroup<int>(
               groupValue: selected,
-              onChanged: (dynamic changed) {
-                box.put('shuffle', 0);
-                context.read<ColorsCubit>().updateAllColors(ignoreLock: false, colors: getRandomPreference(0));
+              onChanged: (value) {
+                if (value == null) return;
+                box.put('shuffle', value);
+                context.read<ColorsCubit>().updateAllColors(colors: getRandomPreference(value));
               },
-            ),
-            RadioListTile(
-              title: const Text("Material Light"),
-              value: 1,
-              activeColor: primary,
-              groupValue: selected,
-              onChanged: (dynamic changed) {
-                box.put('shuffle', 1);
-                context.read<ColorsCubit>().updateAllColors(ignoreLock: false, colors: getRandomPreference(1));
-              },
-            ),
-            RadioListTile(
-              title: const Text("Material Dark or Light"),
-              value: 2,
-              activeColor: primary,
-              groupValue: selected,
-              onChanged: (dynamic changed) {
-                box.put('shuffle', 2);
-                context.read<ColorsCubit>().updateAllColors(ignoreLock: false, colors: getRandomPreference(2));
-              },
-            ),
-            RadioListTile(
-              title: const Text("Truly Random"),
-              value: 3,
-              activeColor: primary,
-              groupValue: selected,
-              onChanged: (dynamic changed) {
-                box.put('shuffle', 3);
-                context.read<ColorsCubit>().updateAllColors(ignoreLock: false, colors: getRandomPreference(3));
-              },
+              child: Column(
+                children: [
+                  for (final (index, label) in [
+                    'Material Dark',
+                    'Material Light',
+                    'Material Dark or Light',
+                    'Truly Random',
+                  ].indexed)
+                    RadioListTile<int>(title: Text(label), value: index, activeColor: primary),
+                ],
+              ),
             ),
           ],
         );

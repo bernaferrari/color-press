@@ -3,135 +3,44 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:hive/hive.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:window_size/window_size.dart';
 
 import 'blocs/blocs.dart';
 import 'navigator.dart';
-import 'util/constants.dart';
-import 'util/shuffle_color.dart';
+import 'studio/palette.dart';
 
 Future<void> main() async {
-  // this is needed so Hive can be initialised synchronously.
-  // when the app runs, Hive should have a value already.
   WidgetsFlutterBinding.ensureInitialized();
   if (!kIsWeb) {
     if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
-      setWindowTitle("Color Studio");
-      setWindowMinSize(const Size(800, 400));
+      setWindowTitle('Color Studio');
+      setWindowMinSize(const Size(350, 440));
     }
+    Hive.init((await getApplicationDocumentsDirectory()).path);
   }
-  await openBox();
-  runApp(const BoxedApp());
+  final box = await Hive.openBox<dynamic>('settings');
+  final saved = box.get('palette') as List?;
+  runApp(
+    BoxedApp(palette(saved?.cast<int>() ?? editions.first), onSave: (colors) => box.put('palette', valuesOf(colors))),
+  );
 }
 
-Future openBox() async {
-  if (!kIsWeb) {
-    final dir = await getApplicationDocumentsDirectory();
-    Hive.init(dir.path);
-  }
-
-  return await Hive.openBox<dynamic>("settings");
-}
-
-class const BoxedApp({super.key}) extends StatefulWidget {
+class const BoxedApp(final Palette initial, {final ValueChanged<Palette>? onSave, super.key}) extends StatelessWidget {
   @override
-  _BoxedAppState createState() => _BoxedAppState();
-}
-
-class _BoxedAppState() extends State<BoxedApp> {
-  late ColorBlindnessCubit _colorBlindnessCubit;
-  late ContrastRatioCubit _contrastRatioCubit;
-  late ColorsCubit _colorsCubit;
-
-  @override
-  void initState() {
-    super.initState();
-
-    final int? shuffle = Hive.box<dynamic>("settings").get("shuffle");
-
-    _colorBlindnessCubit = ColorBlindnessCubit();
-    _colorsCubit = ColorsCubit(_colorBlindnessCubit, ColorsCubit.initialState(getRandomPreference(shuffle)));
-    _contrastRatioCubit = ContrastRatioCubit(_colorsCubit);
-  }
-
-  @override
-  void dispose() {
-    super.dispose();
-    _colorBlindnessCubit.close();
-    _colorsCubit.close();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider<ColorsCubit>(create: (context) => _colorsCubit),
-        BlocProvider<ContrastRatioCubit>(create: (context) => _contrastRatioCubit),
-        BlocProvider<ColorBlindnessCubit>(create: (context) => _colorBlindnessCubit),
-      ],
-      child: BlocBuilder<ColorsCubit, ColorsState>(
-        builder: (_, state) {
-          if (state.rgbColors.isEmpty) {
-            return const SizedBox.shrink();
-          }
-
-          final primary = state.rgbColorsWithBlindness[ColorType.Primary];
-          final secondary = state.rgbColorsWithBlindness[ColorType.Secondary];
-          final surface = state.rgbColorsWithBlindness[ColorType.Surface];
-
-          final isLightSurface = state.hsluvColors[ColorType.Surface]!.lightness >= kLightnessThreshold;
-
-          final onSurface = isLightSurface ? Colors.black : Colors.white;
-
-          final onPrimary = state.hsluvColors[ColorType.Primary]!.lightness >= kLightnessThreshold
-              ? Colors.black
-              : Colors.white;
-
-          final colorScheme = isLightSurface
-              ? ColorScheme.light(
-                  primary: primary!,
-                  onPrimary: onPrimary,
-                  secondary: secondary!,
-                  surface: surface!,
-                  onSurface: onSurface,
-                )
-              : ColorScheme.dark(
-                  primary: primary!,
-                  onPrimary: onPrimary,
-                  secondary: secondary!,
-                  surface: surface!,
-                  onSurface: onSurface,
-                );
-
-          return Theme(
-            data:
-                ThemeData.from(
-                  colorScheme: colorScheme,
-                  textTheme: TextTheme(
-                    titleLarge: GoogleFonts.openSans(fontWeight: FontWeight.w700),
-                    titleMedium: GoogleFonts.openSans(fontWeight: FontWeight.w700),
-                    titleSmall: GoogleFonts.openSans(fontWeight: FontWeight.w400),
-                    bodyMedium: GoogleFonts.lato(),
-                    bodySmall: GoogleFonts.openSans(),
-                  ),
-                ).copyWith(
-                  cardTheme: CardThemeData(
-                    clipBehavior: Clip.antiAlias,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      side: BorderSide(color: colorScheme.onSurface.withValues(alpha: 0.30), width: 1),
-                    ),
-                    elevation: 0,
-                    margin: EdgeInsets.zero,
-                  ),
-                ),
-            child: const ColorStudioApp(),
-          );
-        },
+  Widget build(BuildContext context) => MultiBlocProvider(
+    providers: [
+      BlocProvider(create: (_) => ColorBlindnessCubit()),
+      BlocProvider(
+        create: (context) => ColorsCubit(context.read<ColorBlindnessCubit>(), ColorsCubit.initialState(initial)),
       ),
-    );
-  }
+      BlocProvider(create: (context) => ContrastRatioCubit(context.read<ColorsCubit>())),
+    ],
+    child: BlocListener<ColorsCubit, ColorsState>(
+      listenWhen: (a, b) => !mapEquals(a.rgbColors, b.rgbColors),
+      listener: (_, state) => onSave?.call(state.rgbColors),
+      child: const ColorStudioApp(),
+    ),
+  );
 }
