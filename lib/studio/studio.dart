@@ -10,6 +10,7 @@ import 'contrast.dart';
 import 'palette.dart';
 import 'picker.dart';
 import 'stage.dart';
+import 'templates.dart';
 
 const heading = TextStyle(fontSize: 19, fontWeight: FontWeight.w800, letterSpacing: -.65);
 
@@ -21,6 +22,7 @@ class const Studio({super.key}) extends StatefulWidget {
 class _StudioState() extends State<Studio> {
   ColorType selected = roles.first;
   Color? draft;
+  Palette? templatePreview;
   ColorsCubit get cubit => context.read<ColorsCubit>();
   Palette get colors => draft == null ? cubit.state.rgbColors : cubit.previewColor(selected, draft!);
   void commit(Color color) {
@@ -28,11 +30,22 @@ class _StudioState() extends State<Studio> {
     if (color != cubit.state.rgbColors[selected]) cubit.updateColor(selected: selected, rgbColor: color);
   }
 
-  void shuffle() => cubit.updateAllColors(
-    colors: getRandomPreference(
-      Hive.isBoxOpen('settings') ? Hive.box<dynamic>('settings').get('shuffle', defaultValue: 2) : 2,
-    ),
+  Palette generate() => getRandomPreference(
+    Hive.isBoxOpen('settings') ? Hive.box<dynamic>('settings').get('shuffle', defaultValue: 2) : 2,
   );
+  void shuffle() => cubit.updateAllColors(colors: generate());
+  Future<void> templates(BuildContext anchor) async {
+    final result = await browseTemplates(
+      anchor,
+      Templates(colors[selected]!, selected, (value) {
+        if (mounted) setState(() => templatePreview = value);
+      }, generate),
+    );
+    if (!mounted) return;
+    setState(() => templatePreview = null);
+    if (result != null) cubit.updateAllColors(ignoreLock: true, colors: result);
+  }
+
   void copy(String data, String what) async {
     await Clipboard.setData(ClipboardData(text: data));
     if (mounted) {
@@ -168,7 +181,7 @@ class _StudioState() extends State<Studio> {
     ),
   );
   Widget swatch(ColorType role) {
-    final color = colors[role]!;
+    final color = (templatePreview ?? colors)[role]!;
     final active = role == selected;
     return Expanded(
       child: Semantics(
@@ -220,25 +233,22 @@ class _StudioState() extends State<Studio> {
     children: [
       Row(
         children: [
-          const Text('Palette', style: heading),
-          const Spacer(),
-          IconButton(tooltip: 'Shuffle palette', onPressed: shuffle, icon: const Icon(Icons.shuffle_rounded)),
-          PopupMenuButton<int>(
-            tooltip: 'Palette collection',
-            icon: const Icon(Icons.collections_bookmark_outlined),
-            onSelected: (i) {
-              cubit.updateAllColors(ignoreLock: true, colors: palette(editions[i]));
-            },
-            itemBuilder: (_) => [
-              for (final (i, scheme) in editions.indexed)
-                PopupMenuItem(
-                  value: i,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [for (final color in scheme) Container(width: 45, height: 32, color: Color(color))],
-                  ),
-                ),
-            ],
+          const Expanded(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text('Palette', style: heading),
+            ),
+          ),
+          Builder(
+            builder: (anchor) => TextButton.icon(
+              onPressed: () => templates(anchor),
+              icon: const Icon(Icons.palette_outlined, size: 18),
+              label: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [Text('Templates'), SizedBox(width: 4), Icon(Icons.keyboard_arrow_down_rounded, size: 16)],
+              ),
+            ),
           ),
         ],
       ),
@@ -310,7 +320,7 @@ class _StudioState() extends State<Studio> {
         ],
       ),
       const SizedBox(height: 8),
-      ContrastRows(colors, selected, commit),
+      ContrastRows(templatePreview ?? colors, selected, commit),
       const SizedBox(height: 14),
     ],
   );
@@ -320,7 +330,7 @@ class _StudioState() extends State<Studio> {
     final compact = width < 800;
     return BlocBuilder<ColorsCubit, ColorsState>(
       builder: (context, state) {
-        final stage = Stage(colors);
+        final stage = Stage(templatePreview ?? colors);
         return CallbackShortcuts(
           bindings: {
             for (final meta in [true, false]) ...{

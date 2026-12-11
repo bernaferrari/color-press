@@ -1,14 +1,16 @@
 # Color Studio
 
-Build a four-color palette and see how it works on a record sleeve, a poster and a music player.
+Build a four-color palette and see how it works on a record sleeve, a poster, a music player and a record shop.
 
 ![Color Studio with the Orbit record sleeve and live color controls](docs/studio.png)
 
 ## Work with a palette
 
-Select a swatch, drag in the color field or enter a hex or RGB value. The preview and contrast samples update together. One drag counts as one change. Your last four colors stay on this device.
+Select a swatch and turn the hue dial. Drag across either waveform to set saturation or lightness. Tab to a control and use the arrow keys for fine adjustments, or enter hex and RGB values directly. The preview and contrast samples update together. One drag counts as one change. Your last four colors stay on this device.
 
-- **Shuffle** with Space, or open the collection beside it for six starting palettes.
+- **Templates** builds light and dark Material 3 palettes from the selected swatch. Choose a style to preview it, then apply the whole palette or close to keep your colors. Primary and Secondary use their corresponding Material roles. Background and Surface use Material’s surface and on-surface colors for paper and ink.
+- **Curated** offers six starting palettes. Shuffle in the popover to try another combination, or press Space in the editor for an immediate shuffle.
+- **Browse designs** with the arrows above the artwork. Each of the five releases has a sleeve, poster, player and shop page. Try selecting a format and adding it to the bag to compare button states. The shop is a local preview.
 - **Swap** the selected color with another role. Link Secondary to the Primary hue, tint Background with Primary or derive Surface from Background. Editing a linked color makes it independent.
 - **Compare** the selected text color against the other three. Open a row to see which WCAG text targets it meets and apply a suggested color. The thresholds are 3 for AA large text, 4.5 for AA normal text and 7 for AAA normal text.
 - **Preview** offers eight color vision simulations. They affect the artwork alone, so the exported values and contrast checks stay tied to your actual palette.

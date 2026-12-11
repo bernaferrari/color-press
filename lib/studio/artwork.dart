@@ -10,28 +10,41 @@ enum Scene(final String title, final IconData icon) {
   record('Vinyl', Icons.album_outlined),
   poster('Poster', Icons.crop_portrait_rounded),
   player('Player', Icons.phone_iphone_rounded),
+  shop('Shop', Icons.shopping_bag_outlined),
 }
 
-class const Artwork(final Palette palette, final Scene scene, {super.key}) extends StatelessWidget {
+const releases = [
+  (title: 'Orbit', artist: 'Mira Vale'),
+  (title: 'Tides', artist: 'Nova Praia'),
+  (title: 'Bloom', artist: 'Luna Park'),
+  (title: 'Grid', artist: 'Analog Club'),
+  (title: 'Echo', artist: 'Aster'),
+];
+
+class const Artwork(final Palette palette, final Scene scene, {final int release = 0, super.key})
+    extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
-    image: true,
-    label: '${scene.title} preview in the current palette',
+    image: scene != Scene.shop,
+    label: '${releases[release].title} · ${scene.title} preview in the current palette',
     child: FittedBox(
       fit: BoxFit.contain,
-      child: CustomPaint(
-        size: switch (scene) {
-          .record => const Size(805, 560),
-          .poster => const Size(460, 620),
-          .player => const Size(320, 630),
-        },
-        painter: _Print(valuesOf(palette).map(Color.new).toList(), scene),
-      ),
+      child: scene == Scene.shop
+          ? _Shop(palette, release)
+          : CustomPaint(
+              size: switch (scene) {
+                .record || .shop => const Size(805, 560),
+                .poster => const Size(460, 620),
+                .player => const Size(320, 630),
+              },
+              painter: _Print(valuesOf(palette).map(Color.new).toList(), scene, release),
+            ),
     ),
   );
 }
 
-class _Print(final List<Color> colors, final Scene scene) extends CustomPainter {
+class _Print(final List<Color> colors, final Scene scene, final int release) extends CustomPainter {
+  ({String title, String artist}) get track => releases[release];
   Color get blue => colors[0];
   Color get sun => colors[1];
   Color get paper => colors[2];
@@ -119,8 +132,98 @@ class _Print(final List<Color> colors, final Scene scene) extends CustomPainter 
     c.drawCircle(center, 7, fill(paper));
   }
 
+  void illustration(double extent) {
+    c.save();
+    c.scale(extent / 400);
+    c.clipRect(const Rect.fromLTWH(0, 0, 400, 400));
+    switch (release) {
+      case 1:
+        c.drawColor(blue, BlendMode.srcOver);
+        c.drawCircle(const Offset(215, 147), 111, fill(sun));
+        for (var i = 0; i < 18; i++) {
+          final y = 160 + i * 15.0;
+          final wave = Path()
+            ..moveTo(-10, y)
+            ..cubicTo(124, y - 148, 247, y + 126, 410, y - 42);
+          c.drawPath(
+            wave,
+            Paint()
+              ..color = i.isEven ? paper : ink
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 9,
+          );
+        }
+      case 2:
+        c.drawColor(sun, BlendMode.srcOver);
+        c.translate(200, 200);
+        for (var i = 0; i < 24; i++) {
+          c.rotate(math.pi / 12);
+          c.drawOval(const Rect.fromLTWH(-24, -216, 48, 213), fill(i.isEven ? blue : paper));
+        }
+        c.drawCircle(Offset.zero, 72, fill(ink));
+        star(Offset.zero, 50, sun);
+      case 3:
+        c.drawColor(paper, BlendMode.srcOver);
+        final blocks = [ink, blue, sun];
+        for (var i = 0; i < 16; i++) {
+          c.save();
+          c.translate(50 + (i % 4) * 100, 50 + (i ~/ 4) * 100);
+          c.rotate((i + i ~/ 4) * math.pi / 2);
+          c.drawRect(const Rect.fromLTWH(-50, -50, 100, 100), fill(blocks[i % 3]));
+          c.drawArc(const Rect.fromLTWH(-150, -150, 200, 200), 0, math.pi / 2, true, fill(blocks[(i + 1) % 3]));
+          c.drawCircle(Offset.zero, 17, fill(paper));
+          c.restore();
+        }
+      case 4:
+        c.drawColor(ink, BlendMode.srcOver);
+        c.translate(200, 200);
+        for (var i = 0; i < 28; i++) {
+          c.rotate(.115);
+          final r = 244 - i * 8.0;
+          c.drawRRect(
+            RRect.fromRectAndRadius(
+              Rect.fromCenter(center: Offset.zero, width: 2 * r, height: 2 * r),
+              const Radius.circular(34),
+            ),
+            Paint()
+              ..color = i % 3 == 0
+                  ? sun
+                  : i % 3 == 1
+                  ? paper
+                  : blue
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 6,
+          );
+        }
+    }
+    c.restore();
+  }
+
+  void alternateSleeve() {
+    if (release.isOdd) {
+      illustration(560);
+      c.drawRect(const Rect.fromLTWH(22, 22, 516, 102), fill(paper));
+      label(track.title, 32, 27, 85, ink, spacing: -3);
+      label(track.artist.toUpperCase(), 358, 46, 16, ink, mono: true);
+      label('SIDE A  /  33 RPM', 358, 83, 15, ink, mono: true);
+    } else {
+      c.drawColor(ink, BlendMode.srcOver);
+      c.save();
+      c.translate(28, 28);
+      illustration(504);
+      c.restore();
+      c.drawRect(const Rect.fromLTWH(0, 443, 560, 117), fill(ink));
+      label(track.title, 22, 450, 87, paper, spacing: -4);
+      label(track.artist.toUpperCase(), 374, 487, 17, paper, mono: true);
+    }
+  }
+
   void sleeve() {
     panel(const Rect.fromLTWH(0, 0, 560, 560), paper, 2);
+    if (release != 0) {
+      alternateSleeve();
+      return;
+    }
     label('Orbit', 21, 11, 132, ink, spacing: -5);
     star(const Offset(503, 57), 32, ink);
     label('STEREO', 467, 103, 15, ink, mono: true, spacing: 2);
@@ -154,6 +257,19 @@ class _Print(final List<Color> colors, final Scene scene) extends CustomPainter 
 
   void poster() {
     panel(const Rect.fromLTWH(0, 0, 460, 620), ink);
+    if (release != 0) {
+      label(track.title, 20, 7, 126, paper, spacing: -5);
+      label('LIVE IN CONCERT', 26, 147, 16, paper, mono: true, spacing: 1);
+      label('19:30', 375, 147, 16, paper, mono: true);
+      c.save();
+      c.translate(26, 182);
+      illustration(408);
+      c.restore();
+      c.drawRect(const Rect.fromLTWH(26, 510, 408, 80), fill(paper));
+      label(track.artist, 38, 525, 41, ink);
+      label('SEP 0$release', 331, 541, 18, ink, mono: true);
+      return;
+    }
     label('Forma', 18, 12, 128, paper, spacing: -5);
     label('DESIGN IN MOTION', 27, 157, 15, paper, mono: true, spacing: 1);
     label('12—14 JUN', 341, 157, 15, paper, mono: true);
@@ -185,8 +301,8 @@ class _Print(final List<Color> colors, final Scene scene) extends CustomPainter 
     c.scale(272 / 560);
     sleeve();
     c.restore();
-    label('Orbit', 25, 404, 31, paper);
-    label('Mira Vale', 26, 443, 17, paper, weight: FontWeight.w500);
+    label(track.title, 25, 404, 31, paper);
+    label(track.artist, 26, 443, 17, paper, weight: FontWeight.w500);
     star(const Offset(270, 432), 21, sun);
     c.drawLine(const Offset(26, 488), const Offset(294, 488), fill(paper)..strokeWidth = 3);
     c.drawLine(const Offset(26, 488), const Offset(139, 488), fill(sun)..strokeWidth = 4);
@@ -220,6 +336,7 @@ class _Print(final List<Color> colors, final Scene scene) extends CustomPainter 
     c = canvas;
     c.save();
     switch (scene) {
+      case .shop:
       case .record:
         vinyl();
         sleeve();
@@ -232,5 +349,136 @@ class _Print(final List<Color> colors, final Scene scene) extends CustomPainter 
   }
 
   @override
-  bool shouldRepaint(_Print old) => scene != old.scene || !listEquals(colors, old.colors);
+  bool shouldRepaint(_Print old) => release != old.release || scene != old.scene || !listEquals(colors, old.colors);
+}
+
+class const _Shop(final Palette palette, final int release) extends StatefulWidget {
+  @override
+  State<_Shop> createState() => _ShopState();
+}
+
+class _ShopState() extends State<_Shop> {
+  int format = 0;
+  bool added = false;
+  @override
+  Widget build(BuildContext context) {
+    final track = releases[widget.release];
+    final [accent, highlight, paper, ink] = [for (final role in roles) widget.palette[role]!];
+    final title = TextStyle(fontFamily: 'Jakarta', fontWeight: FontWeight.w800, color: ink, letterSpacing: -1);
+    return SizedBox(
+      width: 820,
+      height: 506,
+      child: Material(
+        elevation: 14,
+        shadowColor: Colors.black38,
+        color: paper,
+        borderRadius: BorderRadius.circular(18),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 24),
+          child: DefaultTextStyle(
+            style: title.copyWith(fontSize: 18, letterSpacing: 0, fontWeight: FontWeight.w500),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    Icon(Icons.album_rounded, color: accent, size: 36),
+                    const SizedBox(width: 9),
+                    Text('Side B Records', style: title.copyWith(fontSize: 26)),
+                    const Spacer(),
+                    Icon(Icons.shopping_bag_outlined, color: ink),
+                    const SizedBox(width: 8),
+                    Text('Bag (${added ? 1 : 0})'),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                Divider(color: ink.withValues(alpha: .2), height: 1),
+                Expanded(
+                  child: Row(
+                    children: [
+                      SizedBox.square(
+                        dimension: 350,
+                        child: CustomPaint(painter: _Cover([accent, highlight, paper, ink], widget.release)),
+                      ),
+                      const SizedBox(width: 44),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Container(
+                              decoration: BoxDecoration(color: highlight, borderRadius: BorderRadius.circular(24)),
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                              child: Text(
+                                'Limited edition',
+                                style: title.copyWith(color: inkOn(highlight), fontSize: 14, letterSpacing: 0),
+                              ),
+                            ),
+                            Text(track.title, style: title.copyWith(fontSize: 58, letterSpacing: -3)),
+                            Text(track.artist, style: title.copyWith(fontSize: 23, fontWeight: FontWeight.w500)),
+                            const SizedBox(height: 24),
+                            Text(
+                              format == 0 ? '180 g vinyl · 12 tracks' : 'Compact disc · 12 tracks',
+                              style: TextStyle(color: ink.withValues(alpha: .78), fontSize: 17),
+                            ),
+                            const SizedBox(height: 14),
+                            Row(
+                              spacing: 10,
+                              children: [
+                                for (final (i, name) in ['Vinyl', 'CD'].indexed)
+                                  OutlinedButton(
+                                    onPressed: () => setState(() {
+                                      format = i;
+                                      added = false;
+                                    }),
+                                    style: OutlinedButton.styleFrom(
+                                      foregroundColor: ink,
+                                      backgroundColor: i == format ? ink.withValues(alpha: .09) : null,
+                                      side: BorderSide(
+                                        color: ink.withValues(alpha: i == format ? 1 : .25),
+                                        width: i == format ? 2 : 1,
+                                      ),
+                                    ),
+                                    child: Text(name, style: const TextStyle(fontSize: 17)),
+                                  ),
+                              ],
+                            ),
+                            const SizedBox(height: 22),
+                            SizedBox(
+                              width: double.infinity,
+                              height: 58,
+                              child: FilledButton.icon(
+                                onPressed: () => setState(() => added = !added),
+                                style: FilledButton.styleFrom(backgroundColor: accent, foregroundColor: inkOn(accent)),
+                                icon: Icon(added ? Icons.check : Icons.add_shopping_cart_rounded),
+                                label: Text(
+                                  added ? 'In bag · Remove' : 'Add to bag · \$${format == 0 ? 32 : 14}',
+                                  style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Cover(List<Color> colors, int release) extends _Print {
+  this : super(colors, Scene.record, release);
+  @override
+  void paint(Canvas canvas, Size size) {
+    c = canvas;
+    c.save();
+    c.scale(size.width / 560);
+    sleeve();
+    c.restore();
+  }
 }

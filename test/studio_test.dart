@@ -1,8 +1,10 @@
 import 'package:colorstudio/example/screens/export_colors.dart';
 import 'package:colorstudio/main.dart';
 import 'package:colorstudio/studio/artwork.dart';
+import 'package:colorstudio/studio/contrast.dart';
 import 'package:colorstudio/studio/palette.dart';
 import 'package:colorstudio/studio/picker.dart';
+import 'package:colorstudio/studio/templates.dart';
 import 'package:colorstudio/util/calculate_contrast.dart';
 import 'package:colorstudio/util/shuffle_color.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -60,7 +62,7 @@ void main() {
     await tester.pumpWidget(BoxedApp(palette(editions.first), onSave: changes.add));
     await tester.pumpAndSettle();
     await tester.timedDrag(
-      find.bySemanticsLabel('Saturation and brightness'),
+      find.bySemanticsLabel('Saturation'),
       const Offset(-70, 32),
       const Duration(milliseconds: 250),
     );
@@ -100,5 +102,79 @@ void main() {
     await tester.pumpAndSettle();
     expect(changes, hasLength(1));
     expect(tester.widget<Artwork>(find.byType(Artwork)).palette, isNot(changes.single));
+  });
+
+  for (final width in [320, 1280]) {
+    testWidgets('templates preview, cancel and commit as one edit at $width', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = Size(width.toDouble(), 880);
+      addTearDown(tester.view.reset);
+      final changes = <Palette>[];
+      final original = palette(editions.first);
+      await tester.pumpWidget(BoxedApp(original, onSave: changes.add));
+      await tester.pumpAndSettle();
+      Future<void> tap(Finder f) async {
+        await tester.tap(f);
+        await tester.pumpAndSettle();
+      }
+
+      await tap(find.text('Templates'));
+      await tap(find.text('Vibrant'));
+      await tap(find.byTooltip('Dark theme'));
+      expect(changes, isEmpty);
+      final expected = materialPalette(original[roles.first]!, DynamicSchemeVariant.vibrant, Brightness.dark);
+      expect(tester.widget<Artwork>(find.byType(Artwork)).palette, expected);
+      if (width >= 800) expect(tester.widget<ContrastRows>(find.byType(ContrastRows)).colors, expected);
+      await tap(find.byType(CloseButton));
+      expect(tester.widget<Artwork>(find.byType(Artwork)).palette, original);
+      await tap(find.text('Templates'));
+      await tap(find.text('Curated'));
+      await tap(find.text('Guava'));
+      await tap(find.text('Apply palette'));
+      expect(changes.single, palette(editions[2]));
+      await tap(find.byTooltip('Undo'));
+      expect(changes.last, original);
+    });
+  }
+
+  testWidgets('a release follows scene changes and shop actions leave colors alone', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1360, 880);
+    addTearDown(tester.view.reset);
+    final changes = <Palette>[];
+    await tester.pumpWidget(BoxedApp(palette(editions.first), onSave: changes.add));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Previous design'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Shop'));
+    await tester.pumpAndSettle();
+    expect(find.text('Echo'), findsOneWidget);
+    await tester.tap(find.text('CD'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Add to bag'));
+    await tester.pumpAndSettle();
+    expect(find.text('Bag (1)'), findsOneWidget);
+    expect(changes, isEmpty);
+  });
+
+  testWidgets('the hue dial keeps a chosen hue while saturation is zero', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1300, 860);
+    addTearDown(tester.view.reset);
+    final changes = <Palette>[];
+    await tester.pumpWidget(
+      BoxedApp({...palette(editions.first), roles.first: const Color(0xff777777)}, onSave: changes.add),
+    );
+    await tester.pumpAndSettle();
+    final dial = tester.getRect(find.bySemanticsLabel('Hue'));
+    await tester.tapAt(dial.centerRight - const Offset(12, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('90°'), findsOneWidget);
+    expect(changes, isEmpty);
+    await tester.tap(find.bySemanticsLabel('Saturation'));
+    await tester.pumpAndSettle();
+    final color = HSLColor.fromColor(changes.single[roles.first]!);
+    expect(color.hue, closeTo(90, 1));
+    expect(color.saturation, closeTo(.5, .01));
   });
 }

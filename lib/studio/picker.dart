@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
@@ -14,84 +16,149 @@ class const Picker(final Color color, final ValueChanged<Color?> preview, final 
 }
 
 class _PickerState() extends State<Picker> {
-  late HSVColor hsv = HSVColor.fromColor(widget.color);
+  late HSLColor hsl = HSLColor.fromColor(widget.color);
+  HSLColor? start;
+  _Channel? focused;
+
   @override
   void didUpdateWidget(Picker old) {
     super.didUpdateWidget(old);
-    if (widget.color.toARGB32() != hsv.toColor().toARGB32()) hsv = HSVColor.fromColor(widget.color);
+    if (widget.color.toARGB32() != hsl.toColor().toARGB32()) {
+      hsl = HSLColor.fromColor(widget.color);
+    }
   }
 
-  void change(HSVColor value) {
-    setState(() => hsv = value);
-    widget.preview(Color(value.toColor().toARGB32()));
+  void change(HSLColor next, {bool finish = false}) {
+    setState(() => hsl = next);
+    final color = Color(next.toColor().toARGB32());
+    if (finish) {
+      start = null;
+      widget.commit(color);
+    } else {
+      widget.preview(color);
+    }
   }
 
-  Widget plane(bool hue) {
-    final radius = BorderRadius.circular(hue ? 20 : 13);
+  Widget control(_Channel channel) {
+    final dial = channel == _Channel.hue;
+    final amount = channel.read(hsl);
+    final step = dial ? 1 / 360 : 0.01;
+    double adjusted(int direction) {
+      final raw = amount + direction * step;
+      return dial ? raw % 1 : raw.clamp(0.0, 1.0);
+    }
+
+    void nudge(int direction) => change(channel.write(hsl, adjusted(direction)), finish: true);
+
     return LayoutBuilder(
       builder: (context, box) {
-        void move(Offset point) {
-          final x = (point.dx / box.maxWidth).clamp(0.0, 1.0);
-          final y = (point.dy / box.maxHeight).clamp(0.0, 1.0);
-          change(hue ? hsv.withHue(x * 360) : hsv.withSaturation(x).withValue(1 - y));
+        void move(Offset point, {bool finish = false}) {
+          final delta = point - box.biggest.center(Offset.zero);
+          if (dial && delta.distance < box.maxWidth * .12) return;
+          final t = dial
+              ? (delta.direction / (2 * math.pi) + .25) % 1
+              : ((point.dx - 6) / (box.maxWidth - 12)).clamp(0.0, 1.0);
+          change(channel.write(hsl, t), finish: finish);
         }
 
-        final color = hsv.withValue(1).withSaturation(1).toColor();
         return Semantics(
-          label: hue ? 'Hue' : 'Saturation and brightness',
-          child: MouseRegion(
-            cursor: SystemMouseCursors.precise,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTapUp: (d) {
-                move(d.localPosition);
-                widget.commit(Color(hsv.toColor().toARGB32()));
-              },
-              onPanStart: (d) => move(d.localPosition),
-              onPanUpdate: (d) => move(d.localPosition),
-              onPanEnd: (_) => widget.commit(Color(hsv.toColor().toARGB32())),
-              onPanCancel: () => widget.preview(null),
-              child: Stack(
-                clipBehavior: Clip.none,
-                alignment: Alignment.center,
-                children: [
-                  Container(
-                    height: hue ? 16 : box.maxHeight,
-                    decoration: BoxDecoration(
-                      borderRadius: radius,
-                      gradient: LinearGradient(
-                        colors: hue
-                            ? [for (var i = 0; i <= 6; i++) HSVColor.fromAHSV(1, i * 60, 1, 1).toColor()]
-                            : [Colors.white, color],
-                      ),
-                    ),
-                    foregroundDecoration: hue
-                        ? null
-                        : BoxDecoration(
-                            borderRadius: radius,
-                            border: Border.all(color: Colors.black12),
-                            gradient: const LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [Colors.transparent, Colors.black],
+          label: channel.label,
+          value: channel.format(amount),
+          increasedValue: channel.format(adjusted(1)),
+          decreasedValue: channel.format(adjusted(-1)),
+          slider: true,
+          onIncrease: () => nudge(1),
+          onDecrease: () => nudge(-1),
+          child: CallbackShortcuts(
+            bindings: {
+              for (final key in [LogicalKeyboardKey.arrowRight, LogicalKeyboardKey.arrowUp])
+                SingleActivator(key): () => nudge(1),
+              for (final key in [LogicalKeyboardKey.arrowLeft, LogicalKeyboardKey.arrowDown])
+                SingleActivator(key): () => nudge(-1),
+            },
+            child: Focus(
+              onFocusChange: (yes) => setState(() => focused = yes ? channel : null),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(dial ? 100 : 10),
+                  border: focused == channel ? Border.all() : null,
+                ),
+                child: MouseRegion(
+                  cursor: SystemMouseCursors.precise,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTapUp: (event) => move(event.localPosition, finish: true),
+                    onPanStart: (event) {
+                      start = hsl;
+                      move(event.localPosition);
+                    },
+                    onPanUpdate: (event) => move(event.localPosition),
+                    onPanEnd: (_) => change(hsl, finish: true),
+                    onPanCancel: () {
+                      if (start == null) return;
+                      setState(() {
+                        hsl = start!;
+                        start = null;
+                      });
+                      widget.preview(null);
+                    },
+                    child: dial
+                        ? CustomPaint(
+                            painter: _Dial(hsl),
+                            child: Center(
+                              child: ExcludeSemantics(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      channel.format(amount),
+                                      style: TextStyle(
+                                        color: inkOn(widget.color),
+                                        fontSize: box.maxWidth * .143,
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: -1,
+                                      ),
+                                    ),
+                                    Text(
+                                      'HUE',
+                                      style: mono.copyWith(
+                                        color: inkOn(widget.color),
+                                        fontSize: box.maxWidth * .06,
+                                        letterSpacing: 1.5,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ),
+                          )
+                        : Column(
+                            children: [
+                              ExcludeSemantics(
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        alignment: Alignment.centerLeft,
+                                        child: Text(
+                                          channel.label,
+                                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                                        ),
+                                      ),
+                                    ),
+                                    Text(channel.format(amount), style: mono.copyWith(fontSize: 12, color: muted)),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: 5),
+                              Expanded(
+                                child: SizedBox.expand(child: CustomPaint(painter: _Wave(channel, hsl))),
+                              ),
+                            ],
                           ),
                   ),
-                  Positioned(
-                    left: (hue ? hsv.hue / 360 : hsv.saturation) * box.maxWidth - 10,
-                    top: (hue ? 0.5 : 1 - hsv.value) * box.maxHeight - 10,
-                    child: Container(
-                      width: 20,
-                      height: 20,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: hue ? color : hsv.toColor(),
-                        border: Border.all(color: Colors.white, width: 3),
-                        boxShadow: const [BoxShadow(blurRadius: 3, spreadRadius: 1, color: Colors.black38)],
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
@@ -105,8 +172,36 @@ class _PickerState() extends State<Picker> {
     final argb = widget.color.toARGB32();
     return Column(
       children: [
-        SizedBox(height: (MediaQuery.sizeOf(context).height * .35 - 136).clamp(118, 205), child: plane(false)),
-        SizedBox(height: 46, child: plane(true)),
+        LayoutBuilder(
+          builder: (context, box) {
+            final diameter = math.min(
+              box.maxWidth * .47,
+              (MediaQuery.sizeOf(context).height * .24).clamp(150.0, 212.0),
+            );
+            return SizedBox(
+              height: diameter,
+              child: Row(
+                children: [
+                  SizedBox.square(dimension: diameter, child: control(_Channel.hue)),
+                  SizedBox(width: box.maxWidth * .06),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      child: Column(
+                        spacing: 16,
+                        children: [
+                          Expanded(child: control(_Channel.saturation)),
+                          Expanded(child: control(_Channel.lightness)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+        const SizedBox(height: 14),
         Row(
           spacing: 7,
           children: [
@@ -204,4 +299,125 @@ class _ValueState() extends State<_Value> {
       ),
     );
   }
+}
+
+enum _Channel(final String label) {
+  hue('Hue'),
+  saturation('Saturation'),
+  lightness('Lightness');
+
+  double read(HSLColor color) => switch (this) {
+    hue => color.hue / 360,
+    saturation => color.saturation,
+    lightness => color.lightness,
+  };
+  HSLColor write(HSLColor color, double t) => switch (this) {
+    hue => color.withHue(t * 360),
+    saturation => color.withSaturation(t),
+    lightness => color.withLightness(t),
+  };
+  String format(double t) => this == hue ? '${(360 * t).round() % 360}°' : '${(100 * t).round()}%';
+}
+
+class _Dial(final HSLColor color) extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    final r = size.shortestSide / 2 - 4;
+    canvas.translate(center.dx, center.dy);
+    final stroke = Paint()..strokeCap = StrokeCap.round;
+    const count = 84;
+    canvas.save();
+    for (var i = 0; i < count; i++) {
+      stroke
+        ..color = HSLColor.fromAHSL(1, i * 360 / count, .9, .55).toColor()
+        ..strokeWidth = r * .045;
+      canvas.drawLine(Offset(0, -r * .70), Offset(0, -r * (i % 7 == 0 ? 1 : .96)), stroke);
+      canvas.rotate(2 * math.pi / count);
+    }
+    canvas.restore();
+    canvas.drawCircle(Offset.zero, r * .61, Paint()..color = color.toColor());
+    canvas.drawCircle(
+      Offset.zero,
+      r * .61,
+      Paint()
+        ..color = Colors.black12
+        ..style = PaintingStyle.stroke,
+    );
+    canvas.rotate(color.hue * math.pi / 180);
+    final marker = RRect.fromRectAndRadius(
+      Rect.fromCenter(center: Offset(0, -r * .831), width: r * .158, height: r * .41),
+      Radius.circular(r * .08),
+    );
+    canvas.drawShadow(Path()..addRRect(marker), Colors.black54, 3, true);
+    canvas.drawRRect(marker, Paint()..color = HSLColor.fromAHSL(1, color.hue, .9, .55).toColor());
+    canvas.drawRRect(
+      marker,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3
+        ..color = Colors.white,
+    );
+    canvas.drawRRect(
+      marker.inflate(1.5),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..color = Colors.black45,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_Dial old) => color != old.color;
+}
+
+class _Wave(final _Channel channel, final HSLColor color) extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final value = channel.read(color);
+    final width = size.width - 12;
+    final count = (width / 7).round();
+    final half = size.height / 2;
+    for (var i = 0; i <= count; i++) {
+      final t = i / count;
+      final distance = (t - value).abs();
+      final rise = math.exp(-distance * distance * 32);
+      final height = (.24 + .55 * rise + .11 * math.sin(4 * math.pi * t).abs()) * size.height;
+      final bar = RRect.fromRectAndRadius(
+        Rect.fromCenter(center: Offset(6 + width * t, half), width: width / count - 1.6, height: height),
+        const Radius.circular(5),
+      );
+      final shade = channel.write(color, t).toColor();
+      canvas.drawRRect(bar, Paint()..color = shade);
+      if (shade.computeLuminance() > .7) {
+        canvas.drawRRect(
+          bar,
+          Paint()
+            ..color = Colors.black12
+            ..style = PaintingStyle.stroke,
+        );
+      }
+    }
+    final needle = RRect.fromRectAndRadius(
+      Rect.fromCenter(center: Offset(6 + width * value, half), width: 12, height: size.height - 2),
+      const Radius.circular(8),
+    );
+    canvas.drawShadow(Path()..addRRect(needle), Colors.black45, 2, true);
+    canvas.drawRRect(needle, Paint()..color = color.toColor());
+    canvas.drawRRect(
+      needle,
+      Paint()
+        ..color = Colors.white
+        ..strokeWidth = 2.5
+        ..style = PaintingStyle.stroke,
+    );
+    canvas.drawRRect(
+      needle.inflate(1.25),
+      Paint()
+        ..color = Colors.black54
+        ..style = PaintingStyle.stroke,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_Wave old) => color != old.color || channel != old.channel;
 }
