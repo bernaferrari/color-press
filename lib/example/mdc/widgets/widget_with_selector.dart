@@ -1,15 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-class WidgetWithSelector extends StatelessWidget {
-  const WidgetWithSelector({
-    required this.child,
-    required this.selector,
-    Key? key,
-  }) : super(key: key);
-
-  final Widget child;
-  final Widget? selector;
-
+class const WidgetWithSelector({required final Widget child, required final Widget? selector, super.key})
+    extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (selector == null) {
@@ -17,7 +9,10 @@ class WidgetWithSelector extends StatelessWidget {
     }
 
     return Column(
-      children: <Widget>[Expanded(child: wrapInCard(child: child)), selector!],
+      children: <Widget>[
+        Expanded(child: wrapInCard(child: child)),
+        selector!,
+      ],
     );
   }
 }

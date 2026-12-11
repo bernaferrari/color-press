@@ -1,15 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-class TitleBar extends StatelessWidget {
-  const TitleBar({
-    required this.title,
-    required this.children,
-    Key? key,
-  }) : super(key: key);
-
-  final String title;
-  final List<Widget> children;
-
+class const TitleBar({required final String title, required final List<Widget> children, super.key})
+    extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
@@ -18,9 +10,7 @@ class TitleBar extends StatelessWidget {
         Expanded(
           child: Text(
             title,
-            style: Theme.of(context).textTheme.titleLarge!.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface,
-                ),
+            style: Theme.of(context).textTheme.titleLarge!.copyWith(color: Theme.of(context).colorScheme.onSurface),
           ),
         ),
         ...children,

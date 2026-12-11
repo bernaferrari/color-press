@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -6,14 +6,12 @@ import '../../blocs/blocs.dart';
 import '../../util/color_util.dart';
 import '../../util/widget_space.dart';
 
-class TemplatePreview extends StatelessWidget {
-  const TemplatePreview(this.title, this.colors, this.contrastingColors,
-      {super.key});
-
-  final String title;
-  final List<Color> colors;
-  final List<Color> contrastingColors;
-
+class const TemplatePreview(
+  final String title,
+  final List<Color> colors,
+  final List<Color> contrastingColors, {
+  super.key,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final primary = colors[0];
@@ -34,29 +32,21 @@ class TemplatePreview extends StatelessWidget {
             child: Text(
               title,
               overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.titleLarge!.copyWith(
-                    fontFamily: "",
-                    fontWeight: FontWeight.w900,
-                    color: primary,
-                  ),
+              style: Theme.of(context).textTheme.titleLarge!
+                  .copyWith(fontFamily: "", fontWeight: FontWeight.w900, color: primary),
             ),
           ),
           Expanded(
             child: Center(
               child: ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
-                  elevation: 0, backgroundColor: primary,
+                  elevation: 0,
+                  backgroundColor: primary,
                   // textStyle: TextStyle(color: primary),
                   // side: BorderSide(color: primary),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                 ),
-                icon: Icon(
-                  Icons.graphic_eq,
-                  color: onPrimary,
-                  size: 16,
-                ),
+                icon: Icon(Icons.graphic_eq, color: onPrimary, size: 16),
                 label: Text(
                   "Select Theme",
                   style: GoogleFonts.b612Mono(
@@ -76,17 +66,13 @@ class TemplatePreview extends StatelessWidget {
           //   height: 1,
           // ),
           Container(
-            color: onBackground.withOpacity(0.10),
+            color: onBackground.withValues(alpha: 0.10),
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: spaceRow(8.0, [
                 for (int i = 0; i < colors.length; i++)
-                  HexButton(
-                    colors[i].toHexStr(),
-                    colors[i],
-                    contrastingColors[i],
-                  )
+                  HexButton(colors[i].toHexStr(), colors[i], contrastingColors[i]),
               ]),
             ),
           ),
@@ -96,33 +82,21 @@ class TemplatePreview extends StatelessWidget {
   }
 }
 
-class HexButton extends StatelessWidget {
-  final String text;
-  final Color color;
-  final Color onColor;
-
-  const HexButton(this.text, this.color, this.onColor, {super.key});
-
+class const HexButton(final String text, final Color color, final Color onColor, {super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ElevatedButton(
       style: ElevatedButton.styleFrom(
         backgroundColor: color,
         elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8.0),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.0)),
       ),
       onPressed: () {
         context.read<ColorsCubit>().updateRgbColor(rgbColor: color);
       },
       child: Text(
         text,
-        style: GoogleFonts.b612Mono(
-          textStyle: Theme.of(context).textTheme.bodyMedium,
-          fontSize: 10,
-          color: onColor,
-        ),
+        style: GoogleFonts.b612Mono(textStyle: Theme.of(context).textTheme.bodyMedium, fontSize: 10, color: onColor),
         overflow: TextOverflow.ellipsis,
       ),
     );

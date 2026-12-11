@@ -1,7 +1,7 @@
 import 'package:bloc/bloc.dart';
 
-class ColorBlindnessCubit extends Cubit<int> {
-  ColorBlindnessCubit() : super(0);
+class ColorBlindnessCubit() extends Cubit<int> {
+  this : super(0);
 
   void increment() {
     int newState = state + 1;

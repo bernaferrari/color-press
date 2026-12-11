@@ -1,5 +1,5 @@
 import 'package:color_blindness/color_blindness.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../shared_widgets/color_search_button.dart';
 import '../../util/color_util.dart';
@@ -7,16 +7,8 @@ import '../../util/selected.dart';
 import '../mdc/components.dart';
 import '../widgets/update_color_dialog.dart';
 
-class SingleColorBlindness extends StatelessWidget {
-  const SingleColorBlindness({
-    this.isSplitView = false,
-    required this.color,
-    Key? key,
-  }) : super(key: key);
-
-  final Color color;
-  final bool isSplitView;
-
+class const SingleColorBlindness({final bool isSplitView = false, required final Color color, super.key})
+    extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final values = retrieveColorBlind(color);
@@ -27,10 +19,7 @@ class SingleColorBlindness extends StatelessWidget {
         elevation: 0,
         centerTitle: isSplitView,
         leading: isSplitView ? const SizedBox.shrink() : null,
-        title: Text(
-          "Color Blindness",
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
+        title: Text("Color Blindness", style: Theme.of(context).textTheme.titleLarge),
         actions: <Widget>[
           ColorSearchButton(color: color),
           const SizedBox(width: 8),
@@ -42,13 +31,10 @@ class SingleColorBlindness extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 818),
           child: Card(
             clipBehavior: Clip.antiAlias,
-            color: Theme.of(context).colorScheme.background.withOpacity(0.20),
+            color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.20),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
-              side: BorderSide(
-                color:
-                    Theme.of(context).colorScheme.onSurface.withOpacity(0.40),
-              ),
+              side: BorderSide(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.40)),
             ),
             elevation: 0,
             margin: const EdgeInsets.all(16),
@@ -57,11 +43,7 @@ class SingleColorBlindness extends StatelessWidget {
               children: <Widget>[
                 const SizedBox(height: 24),
                 for (var key in values.keys) ...[
-                  Text(
-                    key,
-                    style: Theme.of(context).textTheme.titleLarge,
-                    textAlign: TextAlign.center,
-                  ),
+                  Text(key, style: Theme.of(context).textTheme.titleLarge, textAlign: TextAlign.center),
                   const SizedBox(height: 8),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12.0),
@@ -78,7 +60,7 @@ class SingleColorBlindness extends StatelessWidget {
                                   padding: const EdgeInsets.all(4.0),
                                   child: _ColorBlindCard(value, color),
                                 ),
-                              )
+                              ),
                             ],
                           ],
                         );
@@ -87,12 +69,7 @@ class SingleColorBlindness extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   if (key != "Monochromacy")
-                    Divider(
-                      color: Theme.of(context)
-                          .colorScheme
-                          .onSurface
-                          .withOpacity(0.40),
-                    ),
+                    Divider(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.40)),
                   const SizedBox(height: 12),
                 ],
               ],
@@ -132,20 +109,9 @@ class SingleColorBlindness extends StatelessWidget {
   }
 }
 
-class ColorWithBlind {
-  ColorWithBlind(this.color, this.name, this.affects);
+class ColorWithBlind(final Color color, final String name, final String affects) {}
 
-  final Color color;
-  final String name;
-  final String affects;
-}
-
-class _ColorBlindCard extends StatelessWidget {
-  const _ColorBlindCard(this.blindColor, this.defaultColor);
-
-  final Color? defaultColor;
-  final ColorWithBlind blindColor;
-
+class const _ColorBlindCard(final ColorWithBlind blindColor, final Color? defaultColor) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final contrastedColor = contrastingRGBColor(blindColor.color);
@@ -155,9 +121,7 @@ class _ColorBlindCard extends StatelessWidget {
       color: blindColor.color,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: BorderSide(
-          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.20),
-        ),
+        side: BorderSide(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.20)),
       ),
       elevation: 0,
       onPressed: () {
@@ -171,11 +135,8 @@ class _ColorBlindCard extends StatelessWidget {
           const SizedBox(width: 8),
           Text(
             blindColor.name[0],
-            style: Theme.of(context).textTheme.titleLarge!.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: defaultColor,
-                  fontSize: 48,
-                ),
+            style: Theme.of(context).textTheme.titleLarge!
+                .copyWith(fontWeight: FontWeight.w700, color: defaultColor, fontSize: 48),
           ),
           const SizedBox(width: 24),
           Expanded(
@@ -185,20 +146,15 @@ class _ColorBlindCard extends StatelessWidget {
               children: <Widget>[
                 Text(
                   blindColor.name,
-                  style: Theme.of(context).textTheme.titleLarge!.copyWith(
-                        fontSize: 18,
-                        color: contrastedColor,
-                      ),
+                  style: Theme.of(context).textTheme.titleLarge!.copyWith(fontSize: 18, color: contrastedColor),
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 4),
                 Text(
                   "${blindColor.color.toHexStr()}  •  ${blindColor.affects}",
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context)
-                      .textTheme
-                      .bodySmall!
-                      .copyWith(color: contrastedColor.withOpacity(0.87)),
+                  style: Theme.of(context).textTheme.bodySmall!
+                      .copyWith(color: contrastedColor.withValues(alpha: 0.87)),
                 ),
               ],
             ),

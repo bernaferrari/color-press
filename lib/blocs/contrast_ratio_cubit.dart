@@ -11,20 +11,16 @@ import '../util/color_util.dart';
 import '../util/constants.dart';
 import 'blocs.dart';
 
-class ContrastRatioCubit extends Cubit<ContrastRatioState> {
-  ContrastRatioCubit(ColorsCubit _colorsCubit)
-      : super(const ContrastRatioState()) {
+class ContrastRatioCubit(ColorsCubit colorsCubit) extends Cubit<ContrastRatioState> {
+  this : super(const ContrastRatioState()) {
     // on first run, listen will not be called because it will already have a value.
     set(
-      rgbColorsWithBlindness: _colorsCubit.state.rgbColorsWithBlindness,
-      selectedColorType: _colorsCubit.state.selected,
+      rgbColorsWithBlindness: colorsCubit.state.rgbColorsWithBlindness,
+      selectedColorType: colorsCubit.state.selected,
     );
 
-    _mdcSubscription = _colorsCubit.stream.listen((stateValue) async {
-      set(
-        rgbColorsWithBlindness: stateValue.rgbColorsWithBlindness,
-        selectedColorType: stateValue.selected,
-      );
+    _mdcSubscription = colorsCubit.stream.listen((stateValue) async {
+      set(rgbColorsWithBlindness: stateValue.rgbColorsWithBlindness, selectedColorType: stateValue.selected);
     });
   }
 
@@ -36,32 +32,21 @@ class ContrastRatioCubit extends Cubit<ContrastRatioState> {
     return super.close();
   }
 
-  void set({
-    Map<ColorType, Color>? rgbColorsWithBlindness,
-    ColorType? selectedColorType,
-  }) {
+  void set({Map<ColorType, Color>? rgbColorsWithBlindness, ColorType? selectedColorType}) {
     // ignore when there was no change.
-    if (rgbColorsWithBlindness == state.rgbColorsWithBlindness &&
-        selectedColorType == state.selectedColorType) {
+    if (rgbColorsWithBlindness == state.rgbColorsWithBlindness && selectedColorType == state.selectedColorType) {
       return;
     }
 
     final rgb = rgbColorsWithBlindness ?? state.rgbColorsWithBlindness;
     final contrastSectionType = selectedColorType ?? state.selectedColorType;
 
-    if (contrastSectionType == ColorType.Primary ||
-        contrastSectionType == ColorType.Secondary) {
+    if (contrastSectionType == ColorType.Primary || contrastSectionType == ColorType.Secondary) {
       emit(
         ContrastRatioState(
           contrastValues: [
-            calculateContrast(
-              rgb[contrastSectionType]!,
-              rgb[ColorType.Background]!,
-            ),
-            calculateContrast(
-              rgb[contrastSectionType]!,
-              rgb[ColorType.Surface]!,
-            ),
+            calculateContrast(rgb[contrastSectionType]!, rgb[ColorType.Background]!),
+            calculateContrast(rgb[contrastSectionType]!, rgb[ColorType.Surface]!),
           ],
           selectedColorType: contrastSectionType,
           rgbColorsWithBlindness: rgb,
@@ -72,14 +57,8 @@ class ContrastRatioCubit extends Cubit<ContrastRatioState> {
       emit(
         ContrastRatioState(
           contrastValues: [
-            calculateContrast(
-              rgb[ColorType.Primary]!,
-              rgb[ColorType.Background]!,
-            ),
-            calculateContrast(
-              rgb[ColorType.Secondary]!,
-              rgb[ColorType.Background]!,
-            ),
+            calculateContrast(rgb[ColorType.Primary]!, rgb[ColorType.Background]!),
+            calculateContrast(rgb[ColorType.Secondary]!, rgb[ColorType.Background]!),
           ],
           selectedColorType: contrastSectionType,
           rgbColorsWithBlindness: rgb,
@@ -90,14 +69,8 @@ class ContrastRatioCubit extends Cubit<ContrastRatioState> {
       emit(
         ContrastRatioState(
           contrastValues: [
-            calculateContrast(
-              rgb[ColorType.Primary]!,
-              rgb[ColorType.Surface]!,
-            ),
-            calculateContrast(
-              rgb[ColorType.Secondary]!,
-              rgb[ColorType.Surface]!,
-            ),
+            calculateContrast(rgb[ColorType.Primary]!, rgb[ColorType.Surface]!),
+            calculateContrast(rgb[ColorType.Secondary]!, rgb[ColorType.Surface]!),
           ],
           selectedColorType: contrastSectionType,
           rgbColorsWithBlindness: rgb,
@@ -110,11 +83,7 @@ class ContrastRatioCubit extends Cubit<ContrastRatioState> {
           elevationValues: [
             for (int i = 0; i < elevationEntriesList.length; i++)
               ColorContrast(
-                compositeColors(
-                  const Color(0xffffffff),
-                  rgb[ColorType.Surface]!,
-                  elevationEntries[i].overlay,
-                ),
+                compositeColors(const Color(0xffffffff), rgb[ColorType.Surface]!, elevationEntries[i].overlay),
                 rgb[ColorType.Primary]!,
               ),
           ],
@@ -126,32 +95,21 @@ class ContrastRatioCubit extends Cubit<ContrastRatioState> {
   }
 }
 
-class ContrastRatioState extends Equatable {
-  const ContrastRatioState({
-    this.contrastValues = const [],
-    this.elevationValues = const [],
-    this.selectedColorType = ColorType.Primary,
-    this.rgbColorsWithBlindness = const {},
-  });
-
-  final List<double> contrastValues;
-  final List<ColorContrast> elevationValues;
-  final ColorType selectedColorType;
-  final Map<ColorType, Color> rgbColorsWithBlindness;
+class const ContrastRatioState({
+  final List<double> contrastValues = const [],
+  final List<ColorContrast> elevationValues = const [],
+  final ColorType selectedColorType = ColorType.Primary,
+  final Map<ColorType, Color> rgbColorsWithBlindness = const {},
+}) extends Equatable {
+  @override
+  String toString() => 'ContrastRatioState: $selectedColorType $contrastValues $elevationValues';
 
   @override
-  String toString() =>
-      'ContrastRatioState: $selectedColorType $contrastValues $elevationValues';
-
-  @override
-  List<Object> get props =>
-      [selectedColorType, contrastValues, elevationValues];
+  List<Object> get props => [selectedColorType, contrastValues, elevationValues];
 }
 
-class ColorContrast {
-  ColorContrast(this.color, Color againstColor)
-      : contrast = calculateContrast(color, againstColor);
+class ColorContrast(final Color color, Color againstColor) {
+  this : contrast = calculateContrast(color, againstColor);
 
-  final Color color;
   final double contrast;
 }

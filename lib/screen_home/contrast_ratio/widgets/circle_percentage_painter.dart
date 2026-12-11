@@ -1,20 +1,13 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-class CirclePercentagePainter extends CustomPainter {
-  const CirclePercentagePainter({
-    required this.percent,
-    required this.color,
-    required this.backgroundColor,
-    this.circleColor,
-  });
-
-  final double percent;
-  final Color color;
-  final Color backgroundColor;
-  final Color? circleColor;
-
+class const CirclePercentagePainter({
+  required final double percent,
+  required final Color color,
+  required final Color backgroundColor,
+  final Color? circleColor,
+}) extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint();
@@ -23,23 +16,12 @@ class CirclePercentagePainter extends CustomPainter {
     paint.strokeWidth = 7;
     paint.strokeCap = StrokeCap.square;
 
-    canvas.drawArc(Rect.fromLTWH(0, 0, size.width, size.height), 0, math.pi * 2,
-        false, paint);
+    canvas.drawArc(Rect.fromLTWH(0, 0, size.width, size.height), 0, math.pi * 2, false, paint);
     paint.color = color;
-    canvas.drawArc(
-      Rect.fromLTWH(0, 0, size.width, size.height),
-      -math.pi / 2,
-      -2 * math.pi * percent,
-      false,
-      paint,
-    );
+    canvas.drawArc(Rect.fromLTWH(0, 0, size.width, size.height), -math.pi / 2, -2 * math.pi * percent, false, paint);
 
     if (circleColor != null) {
-      canvas.drawCircle(
-        Offset(size.width / 2, size.height / 2),
-        size.width / 2 - 3,
-        Paint()..color = circleColor!,
-      );
+      canvas.drawCircle(Offset(size.width / 2, size.height / 2), size.width / 2 - 3, Paint()..color = circleColor!);
     }
   }
 

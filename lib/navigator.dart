@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'blocs/blocs.dart';
@@ -11,17 +11,14 @@ import 'screen_home/home_screen.dart';
 import 'screen_showcase/components_preview.dart';
 import 'screen_single_color/screen_single.dart';
 
-class ColorStudioApp extends StatefulWidget {
-  const ColorStudioApp({Key? key}) : super(key: key);
-
+class const ColorStudioApp({super.key}) extends StatefulWidget {
   @override
   State<StatefulWidget> createState() => _ColorStudioAppState();
 }
 
-class _ColorStudioAppState extends State<ColorStudioApp> {
+class _ColorStudioAppState() extends State<ColorStudioApp> {
   final ColorRouterDelegate _routerDelegate = ColorRouterDelegate();
-  final ColorRouteInformationParser _routeInformationParser =
-      ColorRouteInformationParser();
+  final ColorRouteInformationParser _routeInformationParser = ColorRouteInformationParser();
 
   @override
   Widget build(BuildContext context) {
@@ -38,12 +35,10 @@ class _ColorStudioAppState extends State<ColorStudioApp> {
   }
 }
 
-class ColorRouteInformationParser
-    extends RouteInformationParser<ColorRoutePath> {
+class ColorRouteInformationParser() extends RouteInformationParser<ColorRoutePath> {
   @override
-  Future<ColorRoutePath> parseRouteInformation(
-      RouteInformation routeInformation) async {
-    final uri = Uri.parse(routeInformation.location!);
+  Future<ColorRoutePath> parseRouteInformation(RouteInformation routeInformation) async {
+    final uri = routeInformation.uri;
 
     if (uri.pathSegments.length == 1) {
       if (uri.pathSegments[0] == "settings") return ColorRoutePath.settings();
@@ -74,29 +69,30 @@ class ColorRouteInformationParser
   RouteInformation? restoreRouteInformation(ColorRoutePath path) {
     switch (path.panel) {
       case ScreenPanel.home:
-        return const RouteInformation(location: '/');
+        return RouteInformation(uri: Uri.parse('/'));
       case ScreenPanel.home2:
-        return const RouteInformation(location: '/home2');
+        return RouteInformation(uri: Uri.parse('/home2'));
       case ScreenPanel.gradient:
-        return const RouteInformation(location: '/gradient');
+        return RouteInformation(uri: Uri.parse('/gradient'));
       case ScreenPanel.multiColor:
-        return const RouteInformation(location: '/multiColor');
+        return RouteInformation(uri: Uri.parse('/multiColor'));
       case ScreenPanel.settings:
-        return const RouteInformation(location: '/settings');
+        return RouteInformation(uri: Uri.parse('/settings'));
       case ScreenPanel.colorExport:
-        return const RouteInformation(location: '/colorExport');
+        return RouteInformation(uri: Uri.parse('/colorExport'));
       case ScreenPanel.singleColor:
-        return const RouteInformation(location: '/singleColor');
+        return RouteInformation(uri: Uri.parse('/singleColor'));
       case ScreenPanel.preview:
         // This should never exist.
-        return const RouteInformation(location: '/');
+        return RouteInformation(uri: Uri.parse('/'));
     }
   }
 }
 
-class ColorRouterDelegate extends RouterDelegate<ColorRoutePath>
+class ColorRouterDelegate()
+    extends RouterDelegate<ColorRoutePath>
     with ChangeNotifier, PopNavigatorRouterDelegateMixin<ColorRoutePath> {
-  ColorRouterDelegate() : navigatorKey = GlobalKey<NavigatorState>();
+  this : navigatorKey = GlobalKey<NavigatorState>();
 
   @override
   final GlobalKey<NavigatorState> navigatorKey;
@@ -135,27 +131,19 @@ class ColorRouterDelegate extends RouterDelegate<ColorRoutePath>
                         MaterialPage<dynamic>(
                           key: const ValueKey("Multiple Color Compare"),
                           child: BlocProvider<MultipleContrastCompareCubit>(
-                            create: (context) => MultipleContrastCompareCubit(
-                              BlocProvider.of<ColorsCubit>(context),
-                            ),
+                            create: (context) => MultipleContrastCompareCubit(BlocProvider.of<ColorsCubit>(context)),
                             child: const ColorsCompareScreen(),
                           ),
                         ),
                       if (selectedScreen == ScreenPanel.singleColor)
-                        const MaterialPage<dynamic>(
-                          key: ValueKey("Single Color"),
-                          child: ScreenSingle(),
-                        ),
+                        const MaterialPage<dynamic>(key: ValueKey("Single Color"), child: ScreenSingle()),
                       if (selectedScreen == ScreenPanel.settings)
                         MaterialPage<dynamic>(
                           key: const ValueKey("About Screen"),
                           child: AboutScreen(toExportPage: toExportPage),
                         ),
                       if (selectedScreen == ScreenPanel.colorExport)
-                        const MaterialPage<dynamic>(
-                          key: ValueKey("Color Export Screen"),
-                          child: ExportColorsScreen(),
-                        ),
+                        const MaterialPage<dynamic>(key: ValueKey("Color Export Screen"), child: ExportColorsScreen()),
                     ],
                     onPopPage: (route, dynamic result) {
                       if (!route.didPop(result)) {
@@ -182,10 +170,7 @@ class ColorRouterDelegate extends RouterDelegate<ColorRoutePath>
                   clipBehavior: Clip.antiAlias,
                   child: Navigator(
                     pages: const [
-                      MaterialPage<dynamic>(
-                        key: ValueKey("ComponentsPreview"),
-                        child: ComponentsPreview(),
-                      ),
+                      MaterialPage<dynamic>(key: ValueKey("ComponentsPreview"), child: ComponentsPreview()),
                     ],
                     onPopPage: (route, dynamic result) {
                       if (!route.didPop(result)) {
@@ -207,15 +192,9 @@ class ColorRouterDelegate extends RouterDelegate<ColorRoutePath>
           ),
         ),
         if (selectedScreen == ScreenPanel.home2)
-          const MaterialPage<dynamic>(
-            key: ValueKey("two panels2"),
-            child: Home2(),
-          ),
+          const MaterialPage<dynamic>(key: ValueKey("two panels2"), child: Home2()),
         if (selectedScreen == ScreenPanel.gradient)
-          const MaterialPage<dynamic>(
-            key: ValueKey("gradient"),
-            child: GradientScreen(),
-          ),
+          const MaterialPage<dynamic>(key: ValueKey("gradient"), child: GradientScreen()),
       ],
       onPopPage: (route, dynamic result) {
         if (!route.didPop(result)) {
@@ -283,7 +262,7 @@ class ColorRouterDelegate extends RouterDelegate<ColorRoutePath>
   }
 }
 
-enum ScreenPanel {
+enum ScreenPanel() {
   home,
   home2,
   gradient,

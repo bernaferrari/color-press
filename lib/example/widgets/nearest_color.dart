@@ -1,24 +1,15 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-class NearestColor extends StatelessWidget {
-  const NearestColor({
-    required this.color,
-    Key? key,
-  }) : super(key: key);
-
-  final Color color;
-
+class const NearestColor({required final Color color, super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       height: 24,
       child: FutureBuilder(
-        future: DefaultAssetBundle.of(context)
-            .loadString("assets/colornames.json")
-            .then(getNearest),
+        future: DefaultAssetBundle.of(context).loadString("assets/colornames.json").then(getNearest),
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
             return const SizedBox.shrink();
@@ -37,10 +28,7 @@ class NearestColor extends StatelessWidget {
     // this might be a heavy operation, therefore it is good to be run in a Future.
     final List<dynamic> newData = json.decode(data);
     final List<NamedColor> colorsList = newData.map((dynamic f) {
-      return NamedColor(
-        name: f["name"],
-        color: Color(int.parse("0xFF${f["hex"].substring(1)}")),
-      );
+      return NamedColor(name: f["name"], color: Color(int.parse("0xFF${f["hex"].substring(1)}")));
     }).toList();
 
     final nearest = nearestColor(color, colorsList);
@@ -48,16 +36,12 @@ class NearestColor extends StatelessWidget {
   }
 }
 
-class AnimatedText extends StatefulWidget {
-  const AnimatedText(this.text, {super.key});
-
-  final String text;
-
+class const AnimatedText(final String text, {super.key}) extends StatefulWidget {
   @override
   _AnimatedTextState createState() => _AnimatedTextState();
 }
 
-class _AnimatedTextState extends State<AnimatedText> {
+class _AnimatedTextState() extends State<AnimatedText> {
   double opacity = 0.0;
 
   @override
@@ -76,21 +60,12 @@ class _AnimatedTextState extends State<AnimatedText> {
       duration: const Duration(milliseconds: 200),
       opacity: opacity,
       curve: Curves.easeInOutSine,
-      child: Text(
-        widget.text,
-        textAlign: TextAlign.center,
-        style: Theme.of(context).textTheme.bodySmall!.copyWith(),
-      ),
+      child: Text(widget.text, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall!.copyWith()),
     );
   }
 }
 
-class NamedColor {
-  const NamedColor({required this.name, required this.color});
-
-  final String name;
-  final Color color;
-
+class const NamedColor({required final String name, required final Color color}) {
   @override
   String toString() => "$runtimeType $name |$color";
 }
@@ -106,9 +81,10 @@ NamedColor nearestColor(Color needle, List<NamedColor> colors) {
   for (int i = 0; i < colors.length; ++i) {
     rgb = colors[i].color;
 
-    distanceSq = math.pow(needle.red - rgb.red, 2.0) +
-        math.pow(needle.green - rgb.green, 2.0) +
-        (math.pow(needle.blue - rgb.blue, 2.0) as double);
+    distanceSq =
+        math.pow((needle.r * 255).round() - (rgb.r * 255).round(), 2.0) +
+        math.pow((needle.g * 255).round() - (rgb.g * 255).round(), 2.0) +
+        (math.pow((needle.b * 255).round() - (rgb.b * 255).round(), 2.0) as double);
 
     if (distanceSq < minDistanceSq) {
       minDistanceSq = distanceSq;

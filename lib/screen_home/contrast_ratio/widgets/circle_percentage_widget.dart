@@ -1,47 +1,31 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../contrast_util.dart';
 import '../../../example/mdc/contrast_compare.dart';
 import 'circle_percentage_painter.dart';
 
-class CirclePercentageWidget extends StatefulWidget {
-  const CirclePercentageWidget({
-    super.key,
-    this.title = "",
-    this.subtitle = "",
-    this.percent = 0.0,
-    this.contrastValue = 0.0,
-    this.color = Colors.white,
-    this.circleColor,
-    this.contrastingColor,
-    this.animatedInit = true,
-    this.sizeCondition,
-  });
-
-  final String title;
-  final String subtitle;
-  final double percent;
-  final double contrastValue;
-  final Color color;
-  final Color? circleColor;
-  final Color? contrastingColor;
-  final bool animatedInit;
-  final bool? sizeCondition;
-
+class const CirclePercentageWidget({
+  super.key,
+  final String title = "",
+  final String subtitle = "",
+  final double percent = 0.0,
+  final double contrastValue = 0.0,
+  final Color color = Colors.white,
+  final Color? circleColor,
+  final Color? contrastingColor,
+  final bool animatedInit = true,
+  final bool? sizeCondition,
+}) extends StatefulWidget {
   @override
   State createState() => _CirclePercentageWidgetState();
 }
 
-class _CirclePercentageWidgetState extends State<CirclePercentageWidget>
-    with SingleTickerProviderStateMixin {
+class _CirclePercentageWidgetState() extends State<CirclePercentageWidget> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
 
   @override
   void initState() {
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1200),
-    );
+    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 1200));
 
     _controller.addListener(() {
       setState(() {});
@@ -85,19 +69,19 @@ class _CirclePercentageWidgetState extends State<CirclePercentageWidget>
               "${widget.title} x",
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.bodyLarge!.copyWith(
-                    fontSize: isLargeSize ? 16 : 14,
-                    fontWeight: FontWeight.w200,
-                    color: Theme.of(context).colorScheme.onSurface,
-                  ),
+                fontSize: isLargeSize ? 16 : 14,
+                fontWeight: FontWeight.w200,
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
             ),
             Text(
               widget.subtitle,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.bodyLarge!.copyWith(
-                    fontSize: isLargeSize ? 16 : 14,
-                    fontWeight: FontWeight.w600,
-                    color: Theme.of(context).colorScheme.onSurface,
-                  ),
+                fontSize: isLargeSize ? 16 : 14,
+                fontWeight: FontWeight.w600,
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
             ),
             // write the longest possible string, so that the circles don't keep alternating the size.
             Visibility(
@@ -110,10 +94,8 @@ class _CirclePercentageWidgetState extends State<CirclePercentageWidget>
                 child: Text(
                   "Background x",
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodyLarge!.copyWith(
-                        fontSize: isLargeSize ? 16 : 14,
-                        fontWeight: FontWeight.w200,
-                      ),
+                  style: Theme.of(context).textTheme.bodyLarge!
+                      .copyWith(fontSize: isLargeSize ? 16 : 14, fontWeight: FontWeight.w200),
                 ),
               ),
             ),
@@ -129,29 +111,23 @@ class _CirclePercentageWidgetState extends State<CirclePercentageWidget>
               percent: _controller.value,
               color: widget.color,
               circleColor: widget.circleColor,
-              backgroundColor:
-                  Theme.of(context).colorScheme.onSurface.withOpacity(0.15),
+              backgroundColor: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.15),
             ),
             child: Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: <Widget>[
-//                  SizedBox(height: 8),
-//                  Text(
-//                    "test",
-//                    style: Theme.of(context).textTheme.overline.copyWith(
-//                      color: widget.contrastingColor
-//                    ),
-//                  ),
-                  ContrastText(
-                    widget.contrastValue,
-                    color: widget.contrastingColor,
-                  ),
+                  //                  SizedBox(height: 8),
+                  //                  Text(
+                  //                    "test",
+                  //                    style: Theme.of(context).textTheme.overline.copyWith(
+                  //                      color: widget.contrastingColor
+                  //                    ),
+                  //                  ),
+                  ContrastText(widget.contrastValue, color: widget.contrastingColor),
                   Text(
                     getContrastLetters(widget.contrastValue),
-                    style: Theme.of(context).textTheme.labelSmall!.copyWith(
-                          color: widget.contrastingColor,
-                        ),
+                    style: Theme.of(context).textTheme.labelSmall!.copyWith(color: widget.contrastingColor),
                   ),
                 ],
               ),

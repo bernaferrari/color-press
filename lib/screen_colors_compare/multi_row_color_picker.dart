@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hsluv/hsluvcolor.dart';
@@ -14,21 +14,13 @@ import '../util/constants.dart';
 import '../util/hsluv_tiny.dart';
 import '../util/when.dart';
 
-class MultiRowColorPicker extends StatelessWidget {
-  const MultiRowColorPicker({
-    this.moreColors = false,
-    this.selected,
-    required this.colorsTuple,
-    Key? key,
-  }) : super(key: key);
-
+class const MultiRowColorPicker({
+  final bool moreColors = false,
+  final ColorType? selected,
+  required final RgbHSLuvTuple colorsTuple,
+  super.key,
+}) extends StatelessWidget {
   // maximum number of items
-  final bool moreColors;
-
-  final RgbHSLuvTuple colorsTuple;
-
-  final ColorType? selected;
-
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size.width - 16 - 56;
@@ -37,15 +29,9 @@ class MultiRowColorPicker extends StatelessWidget {
     final int hueSize = moreColors ? 90 : 45;
 
     return _MultiRowColorPicker(
-      fetchHue: (c) => hsluvAlternatives2(c, hueSize)
-          .map((d) => RgbHSLuvTuple(d.toColor(), d))
-          .toList(),
-      fetchSat: (c) => hsluvTones2(c, toneSize, 10, 100)
-          .map((d) => RgbHSLuvTuple(d.toColor(), d))
-          .toList(),
-      fetchLight: (c) => hsluvLightness2(c, toneSize, 5, 95)
-          .map((d) => RgbHSLuvTuple(d.toColor(), d))
-          .toList(),
+      fetchHue: (c) => hsluvAlternatives2(c, hueSize).map((d) => RgbHSLuvTuple(d.toColor(), d)).toList(),
+      fetchSat: (c) => hsluvTones2(c, toneSize, 10, 100).map((d) => RgbHSLuvTuple(d.toColor(), d)).toList(),
+      fetchLight: (c) => hsluvLightness2(c, toneSize, 5, 95).map((d) => RgbHSLuvTuple(d.toColor(), d)).toList(),
       toneSize: toneSize,
       colorsTuple: colorsTuple,
       selected: selected,
@@ -53,32 +39,20 @@ class MultiRowColorPicker extends StatelessWidget {
   }
 }
 
-class _MultiRowColorPicker extends StatelessWidget {
-  const _MultiRowColorPicker({
-    this.fetchHue,
-    this.fetchSat,
-    this.fetchLight,
-    this.toneSize,
-    this.selected,
-    this.colorsTuple,
-  });
-
-  final ColorType? selected;
-  final RgbHSLuvTuple? colorsTuple;
-  final List<RgbHSLuvTuple> Function(HSLuvColor)? fetchHue;
-  final List<RgbHSLuvTuple> Function(HSLuvColor)? fetchSat;
-  final List<RgbHSLuvTuple> Function(HSLuvColor)? fetchLight;
-
-  final int? toneSize;
-
+class const _MultiRowColorPicker({
+  final List<RgbHSLuvTuple> Function(HSLuvColor)? fetchHue,
+  final List<RgbHSLuvTuple> Function(HSLuvColor)? fetchSat,
+  final List<RgbHSLuvTuple> Function(HSLuvColor)? fetchLight,
+  final int? toneSize,
+  final ColorType? selected,
+  final RgbHSLuvTuple? colorsTuple,
+}) extends StatelessWidget {
   double interval(double value, double min, double max) {
     return math.min(math.max(value, min), max);
   }
 
   void contrastColorSelected(BuildContext context, HSLuvColor color) {
-    context
-        .read<ColorsCubit>()
-        .updateColor(hsLuvColor: color, selected: selected);
+    context.read<ColorsCubit>().updateColor(hsLuvColor: color, selected: selected);
   }
 
   @override
@@ -89,10 +63,9 @@ class _MultiRowColorPicker extends StatelessWidget {
 
     final hueLen = hue.length;
 
-    final borderColor =
-        (colorsTuple!.hsluvColor.lightness > kLightnessThreshold)
-            ? Colors.black.withOpacity(0.40)
-            : Colors.white.withOpacity(0.40);
+    final borderColor = (colorsTuple!.hsluvColor.lightness > kLightnessThreshold)
+        ? Colors.black.withValues(alpha: 0.40)
+        : Colors.white.withValues(alpha: 0.40);
 
     // in the ideal the world they could be calculated in the Bloc &/or in parallel.
     final widgets = <Widget>[
@@ -125,22 +98,17 @@ class _MultiRowColorPicker extends StatelessWidget {
     );
 
     return Theme(
-      data: ThemeData.from(
-        colorScheme: (colorsTuple!.hsluvColor.lightness > kLightnessThreshold)
-            ? ColorScheme.light(surface: colorsTuple!.rgbColor)
-            : ColorScheme.dark(surface: colorsTuple!.rgbColor),
-        textTheme: TextTheme(
-          bodySmall: GoogleFonts.b612Mono(),
-          labelLarge: GoogleFonts.b612Mono(),
-        ),
-      ).copyWith(
-        buttonTheme: ButtonThemeData(shape: shape),
-        cardTheme: Theme.of(context).cardTheme.copyWith(
-              margin: EdgeInsets.zero,
-              clipBehavior: Clip.antiAlias,
-              shape: shape,
-            ),
-      ),
+      data:
+          ThemeData.from(
+            colorScheme: (colorsTuple!.hsluvColor.lightness > kLightnessThreshold)
+                ? ColorScheme.light(surface: colorsTuple!.rgbColor)
+                : ColorScheme.dark(surface: colorsTuple!.rgbColor),
+            textTheme: TextTheme(bodySmall: GoogleFonts.b612Mono(), labelLarge: GoogleFonts.b612Mono()),
+          ).copyWith(
+            buttonTheme: ButtonThemeData(shape: shape),
+            cardTheme: Theme.of(context).cardTheme
+                .copyWith(margin: EdgeInsets.zero, clipBehavior: Clip.antiAlias, shape: shape),
+          ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8),
         child: ConstrainedBox(
@@ -149,20 +117,13 @@ class _MultiRowColorPicker extends StatelessWidget {
             children: <Widget>[
               for (int i = 0; i < 3; i++)
                 Padding(
-                  padding: const EdgeInsets.only(
-                    top: 4,
-                    bottom: 4,
-                    left: 16,
-                    right: 8,
-                  ),
+                  padding: const EdgeInsets.only(top: 4, bottom: 4, left: 16, right: 8),
                   child: Row(
                     children: <Widget>[
                       Expanded(
                         child: SizedBox(
                           // make items larger on iPad
-                          height: MediaQuery.of(context).size.shortestSide < 600
-                              ? 56
-                              : 64,
+                          height: MediaQuery.of(context).size.shortestSide < 600 ? 56 : 64,
                           child: widgets[i],
                         ),
                       ),
@@ -199,31 +160,18 @@ class _MultiRowColorPicker extends StatelessWidget {
   }
 }
 
-class _HorizontalColorListExpanded extends StatelessWidget {
-  const _HorizontalColorListExpanded({
-    required this.category,
-    required this.listSize,
-    required this.colorsList,
-    required this.isInfinite,
-    required this.onColorPressed,
-  });
-
-  final List<RgbHSLuvTuple> colorsList;
-  final String category;
-  final int? listSize;
-  final bool isInfinite;
-  final ValueChanged<HSLuvColor> onColorPressed;
-
+class const _HorizontalColorListExpanded({
+  required final String category,
+  required final int? listSize,
+  required final List<RgbHSLuvTuple> colorsList,
+  required final bool isInfinite,
+  required final ValueChanged<HSLuvColor> onColorPressed,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ScrollConfiguration(
-      behavior: ScrollConfiguration.of(context).copyWith(
-        dragDevices: {
-          PointerDeviceKind.touch,
-          PointerDeviceKind.mouse,
-        },
-        scrollbars: false,
-      ),
+      behavior: ScrollConfiguration.of(context)
+          .copyWith(dragDevices: {PointerDeviceKind.touch, PointerDeviceKind.mouse}, scrollbars: false),
       child: Card(
         child: isInfinite
             ? InfiniteListView.builder(
@@ -235,9 +183,7 @@ class _HorizontalColorListExpanded extends StatelessWidget {
                   return _ContrastItemExpanded(
                     rgbHsluvTuple: colorsList[index],
                     category: category,
-                    onPressed: () => onColorPressed(
-                      colorsList[index].hsluvColor,
-                    ),
+                    onPressed: () => onColorPressed(colorsList[index].hsluvColor),
                   );
                 },
               )
@@ -254,9 +200,7 @@ class _HorizontalColorListExpanded extends StatelessWidget {
                     return _ContrastItemExpanded(
                       rgbHsluvTuple: colorsList[index],
                       category: category,
-                      onPressed: () => onColorPressed(
-                        colorsList[index].hsluvColor,
-                      ),
+                      onPressed: () => onColorPressed(colorsList[index].hsluvColor),
                     );
                   },
                 ),
@@ -266,30 +210,23 @@ class _HorizontalColorListExpanded extends StatelessWidget {
   }
 }
 
-class _ContrastItemExpanded extends StatelessWidget {
-  const _ContrastItemExpanded({
-    this.rgbHsluvTuple,
-    this.onPressed,
-    this.category = "",
-  });
-
-  final RgbHSLuvTuple? rgbHsluvTuple;
-  final VoidCallback? onPressed;
-  final String category;
-
+class const _ContrastItemExpanded({
+  final RgbHSLuvTuple? rgbHsluvTuple,
+  final VoidCallback? onPressed,
+  final String category = "",
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hsluv = rgbHsluvTuple!.hsluvColor;
 
     final Color textColor = (hsluv.lightness < kLightnessThreshold)
-        ? Colors.white.withOpacity(0.87)
+        ? Colors.white.withValues(alpha: 0.87)
         : Colors.black87;
 
     final String writtenValue = when<String>({
       () => category == hueStr: () => hsluv.hue.round().toString(),
       () => category == satStr: () => hsluv.saturation.round().toString(),
-      () => category == lightStr || category == valueStr: () =>
-          hsluv.lightness.round().toString(),
+      () => category == lightStr || category == valueStr: () => hsluv.lightness.round().toString(),
     });
 
     return ElevatedButton(
@@ -300,11 +237,7 @@ class _ContrastItemExpanded extends StatelessWidget {
         shape: const RoundedRectangleBorder(),
       ),
       onPressed: onPressed,
-      child: Text(
-        writtenValue,
-        style:
-            Theme.of(context).textTheme.bodySmall!.copyWith(color: textColor),
-      ),
+      child: Text(writtenValue, style: Theme.of(context).textTheme.bodySmall!.copyWith(color: textColor)),
     );
   }
 }

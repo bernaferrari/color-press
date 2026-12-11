@@ -1,30 +1,21 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_feather_icons/flutter_feather_icons.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../blocs/blocs.dart';
 import '../../util/color_util.dart';
 import '../../util/constants.dart';
 
-class SameAs extends StatelessWidget {
-  const SameAs({
-    super.key,
-    required this.selected,
-    required this.color,
-    required this.lightness,
-    this.children,
-  });
-
-  final ColorType selected;
-  final Color color;
-  final double lightness;
-  final List<Widget>? children;
-
+class const SameAs({
+  super.key,
+  required final ColorType selected,
+  required final Color color,
+  required final double lightness,
+  final List<Widget>? children,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final Color textColor =
-        (lightness < kLightnessThreshold) ? Colors.white : Colors.black;
+    final Color textColor = (lightness < kLightnessThreshold) ? Colors.white : Colors.black;
 
     return Center(
       child: Column(
@@ -43,20 +34,14 @@ class SameAs extends StatelessWidget {
           const SizedBox(height: 8),
           OutlinedButton.icon(
             style: OutlinedButton.styleFrom(
-                // highlightedBorderColor: textColor.withOpacity(0.70),
-                // borderSide: BorderSide(color: textColor.withOpacity(0.70)),
-                // textColor: textColor,
-                ),
-            onPressed: () {
-              context
-                  .read<ColorsCubit>()
-                  .updateLock(shouldLock: false, selectedLock: selected);
-            },
-            icon: Icon(
-              FeatherIcons.unlock,
-              size: 16,
-              color: textColor,
+              // highlightedBorderColor: textColor.withOpacity(0.70),
+              // borderSide: BorderSide(color: textColor.withOpacity(0.70)),
+              // textColor: textColor,
             ),
+            onPressed: () {
+              context.read<ColorsCubit>().updateLock(shouldLock: false, selectedLock: selected);
+            },
+            icon: Icon(Icons.lock_open_rounded, size: 16, color: textColor),
             label: Text(
               "Manual",
               style: GoogleFonts.b612Mono(
@@ -66,7 +51,7 @@ class SameAs extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          if (children != null) ...children!
+          ...?children,
         ],
       ),
     );

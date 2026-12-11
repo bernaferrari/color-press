@@ -1,8 +1,7 @@
 import 'dart:ui';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_feather_icons/flutter_feather_icons.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../example/mdc/color_blindness_bar.dart';
@@ -13,27 +12,24 @@ import '../util/constants.dart';
 import '../util/widget_space.dart';
 import 'horizontal_sliders_bar.dart';
 
-class Showcase extends StatefulWidget {
-  const Showcase({super.key});
-
+class const Showcase({super.key}) extends StatefulWidget {
   @override
   _ShowcaseState createState() => _ShowcaseState();
 }
 
-class _ShowcaseState extends State<Showcase> {
-  late double sliderValue = PageStorage.of(context)
-          .readState(context, identifier: const ValueKey("CardElevation")) ??
+class _ShowcaseState() extends State<Showcase> {
+  late double sliderValue =
+      PageStorage.of(context).readState(context, identifier: const ValueKey("CardElevation")) ??
       1 / (elevationEntriesList.length - 1);
   bool slidersMode = false;
 
   @override
   Widget build(BuildContext context) {
     final divisions = elevationEntriesList.length - 1;
-    final currentElevation =
-        elevationEntriesList[(sliderValue * divisions).round()];
+    final currentElevation = elevationEntriesList[(sliderValue * divisions).round()];
 
     final primaryColor = Theme.of(context).colorScheme.primary;
-    final backgroundColor = Theme.of(context).colorScheme.background;
+    final backgroundColor = Theme.of(context).colorScheme.surface;
     final surfaceColor = Theme.of(context).colorScheme.surface;
 
     final isLightBackground = backgroundColor.computeLuminance() > kLumContrast;
@@ -65,20 +61,9 @@ class _ShowcaseState extends State<Showcase> {
               //   primary: primaryColor,
               //   background: backgroundColor,
               // ),
-              _PrevSpotify(
-                primary: primaryColor,
-                background: backgroundColor,
-              ),
-              _PrevFacebook(
-                primary: primaryColor,
-                background: backgroundColor,
-                elevation: currentElevation,
-              ),
-              _PrevTrip(
-                primary: primaryColor,
-                surface: surfaceColor,
-                elevation: currentElevation,
-              ),
+              _PrevSpotify(primary: primaryColor, background: backgroundColor),
+              _PrevFacebook(primary: primaryColor, background: backgroundColor, elevation: currentElevation),
+              _PrevTrip(primary: primaryColor, surface: surfaceColor, elevation: currentElevation),
               Wrap(
                 alignment: WrapAlignment.spaceAround,
                 crossAxisAlignment: WrapCrossAlignment.center,
@@ -86,36 +71,21 @@ class _ShowcaseState extends State<Showcase> {
                 spacing: 8,
                 children: <Widget>[
                   _PrevClock(primary: primaryColor),
-                  _PrevStore(
-                    primary: primaryColor,
-                    background: backgroundColor,
-                    surface: surfaceColor,
-                  ),
+                  _PrevStore(primary: primaryColor, background: backgroundColor, surface: surfaceColor),
                 ],
               ),
-              _PrevCupertino(
-                  primary: primaryColor, backgroundColor: backgroundColor),
+              _PrevCupertino(primary: primaryColor, backgroundColor: backgroundColor),
               _PrevPhotos(
                 primary: primaryColor,
                 surface: surfaceColor,
                 background: backgroundColor,
                 elevation: currentElevation,
               ),
-              _PrevPodcast(
-                primary: primaryColor,
-                surface: surfaceColor,
-                elevation: currentElevation,
-              ),
+              _PrevPodcast(primary: primaryColor, surface: surfaceColor, elevation: currentElevation),
               const SizedBox(height: 24),
-              _PrevSDKMonitor(
-                primary: primaryColor,
-                elevation: currentElevation,
-              ),
+              _PrevSDKMonitor(primary: primaryColor, elevation: currentElevation),
               const SizedBox(height: 24),
-              _PrevPodcasts(
-                primary: primaryColor,
-                elevation: currentElevation,
-              ),
+              _PrevPodcasts(primary: primaryColor, elevation: currentElevation),
               const SizedBox(height: 48),
               const SizedBox(height: 16),
             ],
@@ -124,19 +94,13 @@ class _ShowcaseState extends State<Showcase> {
         Container(
           height: 1,
           width: double.infinity,
-          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.40),
+          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.40),
         ),
         Theme(
           data: ThemeData.from(
             colorScheme: isLightBackground
-                ? ColorScheme.light(
-                    primary: primaryColor,
-                    background: backgroundColor,
-                  )
-                : ColorScheme.dark(
-                    primary: primaryColor,
-                    background: backgroundColor,
-                  ),
+                ? ColorScheme.light(primary: primaryColor, surface: backgroundColor)
+                : ColorScheme.dark(primary: primaryColor, surface: backgroundColor),
           ),
           child: AnimatedSwitcher(
             duration: const Duration(milliseconds: 400),
@@ -145,16 +109,20 @@ class _ShowcaseState extends State<Showcase> {
               return SizeTransition(sizeFactor: animation, child: child);
             },
             child: slidersMode
-                ? HorizontalSlidersBar(onPressed: () {
-                    setState(() {
-                      slidersMode = false;
-                    });
-                  })
-                : ColorBlindnessBar(onPressed: () {
-                    setState(() {
-                      slidersMode = true;
-                    });
-                  }),
+                ? HorizontalSlidersBar(
+                    onPressed: () {
+                      setState(() {
+                        slidersMode = false;
+                      });
+                    },
+                  )
+                : ColorBlindnessBar(
+                    onPressed: () {
+                      setState(() {
+                        slidersMode = true;
+                      });
+                    },
+                  ),
           ),
         ),
         SafeArea(
@@ -168,9 +136,8 @@ class _ShowcaseState extends State<Showcase> {
               Text(
                 "Elevation",
                 style: GoogleFonts.openSans(
-                  textStyle: Theme.of(context).textTheme.bodySmall!.copyWith(
-                        color: Theme.of(context).colorScheme.onBackground,
-                      ),
+                  textStyle: Theme.of(context).textTheme.bodySmall!
+                      .copyWith(color: Theme.of(context).colorScheme.onSurface),
                 ),
               ),
               Expanded(
@@ -181,8 +148,8 @@ class _ShowcaseState extends State<Showcase> {
                   onChanged: (changed) {
                     setState(() {
                       sliderValue = changed;
-                      PageStorage.of(context).writeState(context, sliderValue,
-                          identifier: const ValueKey("CardElevation"));
+                      PageStorage.of(context)
+                          .writeState(context, sliderValue, identifier: const ValueKey("CardElevation"));
                     });
                   },
                 ),
@@ -195,18 +162,12 @@ class _ShowcaseState extends State<Showcase> {
   }
 }
 
-class SafariBar extends StatelessWidget {
-  const SafariBar({
-    required this.color,
-    required this.bgColor,
-    required this.secondaryColor,
-    Key? key,
-  }) : super(key: key);
-
-  final Color color;
-  final Color secondaryColor;
-  final Color bgColor;
-
+class const SafariBar({
+  required final Color color,
+  required final Color bgColor,
+  required final Color secondaryColor,
+  super.key,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return WrapWithFrostyBackground(
@@ -218,36 +179,27 @@ class SafariBar extends StatelessWidget {
             child: SizedBox(
               height: 56,
               child: Card(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                 margin: const EdgeInsets.symmetric(vertical: 8),
-                color: bgColor.computeLuminance() < 0.12
-                    ? const Color(0x0Bffffff)
-                    : const Color(0x1DFFFFFF),
+                color: bgColor.computeLuminance() < 0.12 ? const Color(0x0Bffffff) : const Color(0x1DFFFFFF),
                 elevation: 0,
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
                     const SizedBox(width: 16),
-                    const Icon(FeatherIcons.alignCenter, size: 24),
+                    const Icon(Icons.format_align_center_rounded, size: 24),
                     Expanded(
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: <Widget>[
-                          Icon(FeatherIcons.lock,
-                              size: 16, color: secondaryColor),
+                          Icon(Icons.lock_rounded, size: 16, color: secondaryColor),
                           const SizedBox(width: 4),
-                          Text(
-                            "apple.com",
-                            style:
-                                TextStyle(fontSize: 18, color: secondaryColor),
-                          ),
+                          Text("apple.com", style: TextStyle(fontSize: 18, color: secondaryColor)),
                         ],
                       ),
                     ),
-                    const Icon(FeatherIcons.x, size: 24),
+                    const Icon(Icons.close_rounded, size: 24),
                     const SizedBox(width: 16),
                   ],
                 ),
@@ -256,11 +208,7 @@ class SafariBar extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16.0),
-            child: Icon(
-              FeatherIcons.bookOpen,
-              size: 24,
-              color: color,
-            ),
+            child: Icon(Icons.menu_book_rounded, size: 24, color: color),
           ),
         ],
       ),
@@ -268,17 +216,7 @@ class SafariBar extends StatelessWidget {
   }
 }
 
-class _PrevPodcast extends StatelessWidget {
-  const _PrevPodcast({
-    this.primary,
-    this.surface,
-    this.elevation,
-  });
-
-  final Color? primary;
-  final Color? surface;
-  final int? elevation;
-
+class const _PrevPodcast({final Color? primary, final Color? surface, final int? elevation}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Color? adaptivePrimary;
@@ -288,18 +226,14 @@ class _PrevPodcast extends StatelessWidget {
       adaptivePrimary = Colors.white;
     }
 
-    final style = GoogleFonts.raleway(
-      textStyle: TextStyle(
-        color: Theme.of(context).colorScheme.onSurface,
-      ),
-    );
+    final style = GoogleFonts.raleway(textStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface));
 
     const List<String> texts = <String>["Stats", "Forecast", "CPU"];
 
     const List<IconData> icons = <IconData>[
-      FeatherIcons.batteryCharging,
-      FeatherIcons.cloudDrizzle,
-      FeatherIcons.cpu,
+      Icons.battery_charging_full_rounded,
+      Icons.thunderstorm_rounded,
+      Icons.memory_rounded,
     ];
 
     return Column(
@@ -310,15 +244,13 @@ class _PrevPodcast extends StatelessWidget {
           style: GoogleFonts.lato(
             fontSize: 26,
             fontWeight: FontWeight.w900,
-            color: Theme.of(context).colorScheme.onBackground,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 16),
         Card(
-          shape: ContinuousRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
+          shape: ContinuousRectangleBorder(borderRadius: BorderRadius.circular(16)),
           margin: const EdgeInsets.all(8),
           elevation: elevation!.toDouble(),
           clipBehavior: Clip.antiAlias,
@@ -335,12 +267,11 @@ class _PrevPodcast extends StatelessWidget {
                 ),
                 actions: <Widget>[
                   IconButton(
-                    icon: Icon(FeatherIcons.activity, color: adaptivePrimary),
+                    icon: Icon(Icons.monitor_heart_rounded, color: adaptivePrimary),
                     onPressed: () {},
                   ),
                   IconButton(
-                    icon:
-                        Icon(FeatherIcons.moreVertical, color: adaptivePrimary),
+                    icon: Icon(Icons.more_vert_rounded, color: adaptivePrimary),
                     onPressed: () {},
                   ),
                 ],
@@ -351,8 +282,7 @@ class _PrevPodcast extends StatelessWidget {
                   title: Text(texts[i], style: style),
                   leading: Icon(icons[i], color: primary),
                 ),
-                if (i != texts.length - 1)
-                  const Divider(height: 1, color: Colors.white38),
+                if (i != texts.length - 1) const Divider(height: 1, color: Colors.white38),
               ],
             ],
           ),
@@ -362,17 +292,8 @@ class _PrevPodcast extends StatelessWidget {
   }
 }
 
-class _PrevStore extends StatelessWidget {
-  const _PrevStore({
-    required this.primary,
-    required this.background,
-    required this.surface,
-  });
-
-  final Color primary;
-  final Color background;
-  final Color surface;
-
+class const _PrevStore({required final Color primary, required final Color background, required final Color surface})
+    extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -380,17 +301,12 @@ class _PrevStore extends StatelessWidget {
       children: <Widget>[
         Text(
           "Rddt",
-          style: Theme.of(context).textTheme.headlineSmall!.copyWith(
-                color: Theme.of(context).colorScheme.onBackground,
-                fontWeight: FontWeight.w600,
-              ),
+          style: Theme.of(context).textTheme.headlineSmall!
+              .copyWith(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w600),
         ),
         Text(
           "Alien Labs",
-          style: Theme.of(context)
-              .textTheme
-              .bodyLarge!
-              .copyWith(color: primary, fontWeight: FontWeight.w600),
+          style: Theme.of(context).textTheme.bodyLarge!.copyWith(color: primary, fontWeight: FontWeight.w600),
         ),
         Row(
           mainAxisSize: MainAxisSize.min,
@@ -425,45 +341,32 @@ class _PrevStore extends StatelessWidget {
             size: 15,
             progressColor: primary,
             backgroundColor: (Theme.of(context).brightness == Brightness.light)
-                ? Colors.grey[500]!.withOpacity(0.4)
-                : Colors.grey[800]!.withOpacity(0.4),
+                ? Colors.grey[500]!.withValues(alpha: 0.4)
+                : Colors.grey[800]!.withValues(alpha: 0.4),
             borderWidth: 0,
           ),
         ),
         const SizedBox(height: 8),
         Row(
           mainAxisSize: MainAxisSize.min,
-          children: spaceRow(
-            16,
-            <Widget>[
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(backgroundColor: primary),
-                child: Text(
-                  "Update",
-                  style: TextStyle(color: background),
-                ),
-                onPressed: () {},
-              ),
-              OutlinedButton(
-                child: Text(
-                  "Uninstall",
-                  style: TextStyle(color: primary),
-                ),
-                onPressed: () {},
-              ),
-            ],
-          ),
-        )
+          children: spaceRow(16, <Widget>[
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(backgroundColor: primary),
+              child: Text("Update", style: TextStyle(color: background)),
+              onPressed: () {},
+            ),
+            OutlinedButton(
+              child: Text("Uninstall", style: TextStyle(color: primary)),
+              onPressed: () {},
+            ),
+          ]),
+        ),
       ],
     );
   }
 }
 
-class _PrevClock extends StatelessWidget {
-  const _PrevClock({required this.primary});
-
-  final Color primary;
-
+class const _PrevClock({required final Color primary}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -472,10 +375,7 @@ class _PrevClock extends StatelessWidget {
         OutlinedButton(
           style: OutlinedButton.styleFrom(
             shape: const CircleBorder(),
-            side: BorderSide(
-              width: 2,
-              color: Theme.of(context).colorScheme.onBackground,
-            ),
+            side: BorderSide(width: 2, color: Theme.of(context).colorScheme.onSurface),
             elevation: 0,
             padding: const EdgeInsets.all(48.0),
           ),
@@ -486,17 +386,12 @@ class _PrevClock extends StatelessWidget {
               style: GoogleFonts.lato(
                 fontSize: 36,
                 fontWeight: FontWeight.w700,
-                textStyle: TextStyle(
-                  color: primary,
-                ),
+                textStyle: TextStyle(color: primary),
               ),
               children: <TextSpan>[
                 TextSpan(
                   text: ' 17',
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleLarge!
-                      .copyWith(fontSize: 24, color: primary),
+                  style: Theme.of(context).textTheme.titleLarge!.copyWith(fontSize: 24, color: primary),
                 ),
               ],
             ),
@@ -506,38 +401,21 @@ class _PrevClock extends StatelessWidget {
         Row(
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: spaceRow(
-            8.0,
-            <Widget>[
-              TextButton(
-                child: const Text("Reset"),
-                onPressed: () {},
-              ),
-              FloatingActionButton(
-                onPressed: () {},
-                child: Icon(
-                  Icons.pause_circle_outline,
-                  color: Theme.of(context).colorScheme.onPrimary,
-                ),
-              ),
-              TextButton(
-                child: const Text("Share"),
-                onPressed: () {},
-              ),
-            ],
-          ),
+          children: spaceRow(8.0, <Widget>[
+            TextButton(child: const Text("Reset"), onPressed: () {}),
+            FloatingActionButton(
+              onPressed: () {},
+              child: Icon(Icons.pause_circle_outline, color: Theme.of(context).colorScheme.onPrimary),
+            ),
+            TextButton(child: const Text("Share"), onPressed: () {}),
+          ]),
         ),
       ],
     );
   }
 }
 
-class _PrevShowcase extends StatelessWidget {
-  const _PrevShowcase({required this.primary, required this.background});
-
-  final Color primary;
-  final Color background;
-
+class const _PrevShowcase({required final Color primary, required final Color background}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -555,17 +433,11 @@ class _PrevShowcase extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.start,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(
-                    Icons.art_track_rounded,
-                    color: primary,
-                    size: 36,
-                  ),
+                  Icon(Icons.art_track_rounded, color: primary, size: 36),
                   Text(
                     "Preview",
-                    style: Theme.of(context).textTheme.headlineMedium!.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: primary,
-                        ),
+                    style: Theme.of(context).textTheme.headlineMedium!
+                        .copyWith(fontWeight: FontWeight.w600, color: primary),
                   ),
                 ],
               ),
@@ -573,26 +445,17 @@ class _PrevShowcase extends StatelessWidget {
               // there is a deeper level into this app
               Text(
                 "See how themes behave in real-world scenarios.",
-                style: GoogleFonts.hind(
-                  fontSize: 16,
-                  textStyle: TextStyle(color: primary),
-                ),
+                style: GoogleFonts.hind(fontSize: 16, textStyle: TextStyle(color: primary)),
               ),
               Text(
                 "Border.",
-                style: GoogleFonts.hind(
-                  fontSize: 16,
-                  textStyle: TextStyle(color: primary),
-                ),
+                style: GoogleFonts.hind(fontSize: 16, textStyle: TextStyle(color: primary)),
               ),
               const SizedBox(height: 8),
               Container(
                 width: double.infinity,
                 height: 4,
-                decoration: BoxDecoration(
-                  color: primary,
-                  borderRadius: BorderRadius.circular(16),
-                ),
+                decoration: BoxDecoration(color: primary, borderRadius: BorderRadius.circular(16)),
               ),
               const SizedBox(height: 8),
             ],
@@ -603,12 +466,7 @@ class _PrevShowcase extends StatelessWidget {
   }
 }
 
-class _PrevThankful extends StatelessWidget {
-  const _PrevThankful({required this.primary, required this.background});
-
-  final Color primary;
-  final Color background;
-
+class const _PrevThankful({required final Color primary, required final Color background}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -628,10 +486,7 @@ class _PrevThankful extends StatelessWidget {
             // there is a deeper level into this app
             Text(
               "How can we make the world a better place?",
-              style: GoogleFonts.hind(
-                fontSize: 16,
-                textStyle: TextStyle(color: primary),
-              ),
+              style: GoogleFonts.hind(fontSize: 16, textStyle: TextStyle(color: primary)),
             ),
             const SizedBox(height: 8),
           ],
@@ -641,12 +496,7 @@ class _PrevThankful extends StatelessWidget {
   }
 }
 
-class _PrevSpotify extends StatelessWidget {
-  const _PrevSpotify({required this.primary, required this.background});
-
-  final Color primary;
-  final Color background;
-
+class const _PrevSpotify({required final Color primary, required final Color background}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -665,32 +515,23 @@ class _PrevSpotify extends StatelessWidget {
                   style: GoogleFonts.hind(
                     fontSize: 24,
                     fontWeight: FontWeight.w600,
-                    color: Theme.of(context).colorScheme.onBackground,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
                 Text(
                   "Dig into the music that made your year.",
-                  style: GoogleFonts.hind(
-                    fontSize: 16,
-                    color: Theme.of(context).colorScheme.onBackground,
-                  ),
+                  style: GoogleFonts.hind(fontSize: 16, color: Theme.of(context).colorScheme.onSurface),
                 ),
                 Text(
                   "What's your #1?",
-                  style: GoogleFonts.hind(
-                    fontSize: 16,
-                    color: Theme.of(context).colorScheme.onBackground,
-                  ),
+                  style: GoogleFonts.hind(fontSize: 16, color: Theme.of(context).colorScheme.onSurface),
                 ),
                 const SizedBox(height: 8),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: primary,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    padding: const EdgeInsets.symmetric(
-                        vertical: 12, horizontal: 24),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 24),
                   ),
                   child: Text(
                     "TAKE A LOOK",
@@ -702,32 +543,25 @@ class _PrevSpotify extends StatelessWidget {
                     ),
                   ),
                   onPressed: () {},
-                )
+                ),
               ],
             ),
             Container(
               width: 144,
               height: 144,
-              decoration: BoxDecoration(
-                color: primary,
-                borderRadius: BorderRadius.circular(8),
-              ),
+              decoration: BoxDecoration(color: primary, borderRadius: BorderRadius.circular(8)),
               child: Center(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: <Widget>[
                     Padding(
-                      padding: const EdgeInsets.only(
-                        left: 16.0,
-                        right: 16,
-                        top: 8.0,
-                      ),
+                      padding: const EdgeInsets.only(left: 16.0, right: 16, top: 8.0),
                       child: Text(
                         "Your Top Songs",
                         style: TextStyle(
                           fontWeight: FontWeight.w600,
                           fontSize: 26,
-                          color: Theme.of(context).colorScheme.onBackground,
+                          color: Theme.of(context).colorScheme.onSurface,
                           fontFamily: "",
                         ),
                       ),
@@ -737,10 +571,7 @@ class _PrevSpotify extends StatelessWidget {
                       child: FittedBox(
                         child: Text(
                           "2020",
-                          style: TextStyle(
-                            fontWeight: FontWeight.w600,
-                            color: background,
-                          ),
+                          style: TextStyle(fontWeight: FontWeight.w600, color: background),
                         ),
                       ),
                     ),
@@ -756,24 +587,11 @@ class _PrevSpotify extends StatelessWidget {
   }
 }
 
-class _PrevFacebook extends StatelessWidget {
-  const _PrevFacebook({
-    required this.primary,
-    required this.background,
-    required this.elevation,
-  });
-
-  final Color primary;
-  final Color background;
-  final int elevation;
-
+class const _PrevFacebook({required final Color primary, required final Color background, required final int elevation})
+    extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final icons = [
-      FeatherIcons.messageCircle,
-      FeatherIcons.phone,
-      FeatherIcons.video,
-    ];
+    final icons = [Icons.chat_bubble_rounded, Icons.phone_rounded, Icons.videocam_rounded];
 
     final messages = ["Message", "Audio", "Video"];
 
@@ -788,8 +606,7 @@ class _PrevFacebook extends StatelessWidget {
             style: GoogleFonts.lato(
               fontSize: 26,
               fontWeight: FontWeight.w900,
-              textStyle:
-                  TextStyle(color: Theme.of(context).colorScheme.onSurface),
+              textStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface),
             ),
           ),
           const SizedBox(height: 24),
@@ -809,19 +626,14 @@ class _PrevFacebook extends StatelessWidget {
                         shape: const CircleBorder(),
                       ),
                       onPressed: () {},
-                      child: Icon(
-                        icons[i],
-                        color: Theme.of(context).colorScheme.onPrimary,
-                      ),
+                      child: Icon(icons[i], color: Theme.of(context).colorScheme.onPrimary),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       messages[i],
                       style: GoogleFonts.lato(
                         fontSize: 16,
-                        textStyle: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurface,
-                        ),
+                        textStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                       ),
                     ),
                   ],
@@ -847,9 +659,7 @@ class _PrevFacebook extends StatelessWidget {
                   style: GoogleFonts.lato(
                     fontWeight: FontWeight.w600,
                     fontSize: 16,
-                    textStyle: TextStyle(
-                      color: Theme.of(context).colorScheme.onPrimary,
-                    ),
+                    textStyle: TextStyle(color: Theme.of(context).colorScheme.onPrimary),
                   ),
                 ),
                 onPressed: () {},
@@ -863,24 +673,11 @@ class _PrevFacebook extends StatelessWidget {
   }
 }
 
-class _PrevTrip extends StatelessWidget {
-  const _PrevTrip({
-    required this.primary,
-    required this.surface,
-    required this.elevation,
-  });
-
-  final Color primary;
-  final Color surface;
-  final int elevation;
-
+class const _PrevTrip({required final Color primary, required final Color surface, required final int elevation})
+    extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final icons = [
-      FeatherIcons.wind,
-      FeatherIcons.coffee,
-      FeatherIcons.creditCard,
-    ];
+    final icons = [Icons.air_rounded, Icons.coffee_rounded, Icons.credit_card_rounded];
 
     final messages = ["Flights", "Hotels", "Rental"];
 
@@ -888,9 +685,7 @@ class _PrevTrip extends StatelessWidget {
     final airport = ["VCP", "CGH", "POA", "FLN", "FCO"];
     final flight = ["AD 5201", "G3 1287", "AD 4209", "AR 7646", "EY 4399"];
 
-    final style = GoogleFonts.oxygenMono(
-      textStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-    );
+    final style = GoogleFonts.oxygenMono(textStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface));
     final boldStyle = GoogleFonts.oxygenMono(
       fontWeight: FontWeight.w700,
       textStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface),
@@ -904,7 +699,7 @@ class _PrevTrip extends StatelessWidget {
           style: GoogleFonts.oxygen(
             fontSize: 26,
             fontWeight: FontWeight.w800,
-            color: Theme.of(context).colorScheme.onBackground,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
         const SizedBox(height: 24),
@@ -921,15 +716,11 @@ class _PrevTrip extends StatelessWidget {
                     ElevatedButton(
                       style: ElevatedButton.styleFrom(
                         elevation: 0,
-                        backgroundColor: primary.withOpacity(0.20),
+                        backgroundColor: primary.withValues(alpha: 0.20),
                         shape: const CircleBorder(),
                         padding: const EdgeInsets.all(36.0),
                       ),
-                      child: Icon(
-                        icons[i],
-                        color: primary,
-                        size: 24,
-                      ),
+                      child: Icon(icons[i], color: primary, size: 24),
                       onPressed: () {},
                     ),
                     const SizedBox(height: 8),
@@ -938,7 +729,7 @@ class _PrevTrip extends StatelessWidget {
                       style: GoogleFonts.oxygen(
                         fontSize: 18,
                         fontWeight: FontWeight.w600,
-                        color: Theme.of(context).colorScheme.onBackground,
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
                   ],
@@ -993,21 +784,16 @@ class _PrevTrip extends StatelessWidget {
   }
 }
 
-class _PrevSocial extends StatelessWidget {
-  const _PrevSocial({required this.primary, required this.secondary});
-
-  final Color primary;
-  final Color secondary;
-
+class const _PrevSocial({required final Color primary, required final Color secondary}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const icons = [
-      FeatherIcons.send,
-      FeatherIcons.heart,
-      FeatherIcons.home,
-      FeatherIcons.truck,
-      FeatherIcons.watch,
-      FeatherIcons.gift,
+      Icons.send_rounded,
+      Icons.favorite_rounded,
+      Icons.home_rounded,
+      Icons.local_shipping_rounded,
+      Icons.watch_rounded,
+      Icons.card_giftcard_rounded,
     ];
 
     return Wrap(
@@ -1020,10 +806,10 @@ class _PrevSocial extends StatelessWidget {
               icon: Icon(
                 icons[i],
                 color: i < 2
-                    ? Theme.of(context).colorScheme.onBackground
+                    ? Theme.of(context).colorScheme.onSurface
                     : i < 4
-                        ? secondary
-                        : primary,
+                    ? secondary
+                    : primary,
               ),
               onPressed: () {},
             ),
@@ -1033,12 +819,7 @@ class _PrevSocial extends StatelessWidget {
   }
 }
 
-class _PrevPodcasts extends StatelessWidget {
-  const _PrevPodcasts({required this.primary, required this.elevation});
-
-  final Color primary;
-  final int elevation;
-
+class const _PrevPodcasts({required final Color primary, required final int elevation}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -1047,10 +828,8 @@ class _PrevPodcasts extends StatelessWidget {
           elevation: elevation,
           primaryColor: primary,
           textColor: Theme.of(context).colorScheme.onSurface,
-          title:
-              "Slavery, police, a bear and chocolate festival full of secrets - S03 E02",
-          description:
-              "278 years of Alcatraz's history. From Silicon Valley's luxury condominium to a prison no one can escape.",
+          title: "Slavery, police, a bear and chocolate festival full of secrets - S03 E02",
+          description: "278 years of Alcatraz's history. From Silicon Valley's luxury condominium to a prison no one can escape.",
           subdescription: "Yesterday • 34 MINS",
         ),
         const SizedBox(height: 16),
@@ -1058,10 +837,8 @@ class _PrevPodcasts extends StatelessWidget {
           elevation: elevation,
           primaryColor: Theme.of(context).colorScheme.onSurface,
           textColor: primary,
-          title:
-              "Hyenas, planes, reindeers, robots and an old friend - S05 E17",
-          description:
-              "Things have changed. Nothing is what you expect. And nothing will ever be the same again. Be careful with the maze.",
+          title: "Hyenas, planes, reindeers, robots and an old friend - S05 E17",
+          description: "Things have changed. Nothing is what you expect. And nothing will ever be the same again. Be careful with the maze.",
           subdescription: "Today • 22 MINS",
         ),
       ],
@@ -1069,23 +846,14 @@ class _PrevPodcasts extends StatelessWidget {
   }
 }
 
-class _PodcastCard extends StatelessWidget {
-  const _PodcastCard({
-    required this.elevation,
-    required this.primaryColor,
-    required this.textColor,
-    required this.title,
-    required this.description,
-    required this.subdescription,
-  });
-
-  final int elevation;
-  final Color primaryColor;
-  final Color textColor;
-  final String title;
-  final String description;
-  final String subdescription;
-
+class const _PodcastCard({
+  required final int elevation,
+  required final Color primaryColor,
+  required final Color textColor,
+  required final String title,
+  required final String description,
+  required final String subdescription,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const margin = 12.0;
@@ -1103,10 +871,9 @@ class _PodcastCard extends StatelessWidget {
                   width: 64,
                   height: 64,
                   decoration: BoxDecoration(
-                    color:
-                        Theme.of(context).colorScheme.onSurface == Colors.white
-                            ? Colors.white.withOpacity(0.1)
-                            : Colors.black.withOpacity(0.1),
+                    color: Theme.of(context).colorScheme.onSurface == Colors.white
+                        ? Colors.white.withValues(alpha: 0.1)
+                        : Colors.black.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Icon(
@@ -1144,10 +911,7 @@ class _PodcastCard extends StatelessWidget {
                   ),
                 ),
                 IconButton(
-                  icon: Icon(
-                    Icons.more_vert_outlined,
-                    color: textColor,
-                  ),
+                  icon: Icon(Icons.more_vert_outlined, color: textColor),
                   onPressed: () {},
                 ),
               ],
@@ -1157,29 +921,17 @@ class _PodcastCard extends StatelessWidget {
               description,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.mulish(
-                textStyle: TextStyle(
-                  color: textColor,
-                ),
-              ),
+              style: GoogleFonts.mulish(textStyle: TextStyle(color: textColor)),
             ),
             const SizedBox(height: margin),
             Row(
               children: <Widget>[
-                Icon(
-                  Icons.play_circle_filled,
-                  size: 36,
-                  color: textColor,
-                ),
+                Icon(Icons.play_circle_filled, size: 36, color: textColor),
                 const SizedBox(width: 8),
                 Text(
                   subdescription,
                   maxLines: 1,
-                  style: GoogleFonts.mulish(
-                    textStyle: TextStyle(
-                      color: textColor,
-                    ),
-                  ),
+                  style: GoogleFonts.mulish(textStyle: TextStyle(color: textColor)),
                 ),
               ],
             ),
@@ -1190,131 +942,89 @@ class _PodcastCard extends StatelessWidget {
   }
 }
 
-class _PrevCupertino extends StatelessWidget {
-  const _PrevCupertino({required this.primary, required this.backgroundColor});
-
-  final Color primary;
-  final Color backgroundColor;
-
+class const _PrevCupertino({required final Color primary, required final Color backgroundColor})
+    extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final onSurface = Theme.of(context).colorScheme.onSurface;
 
-    return Column(children: <Widget>[
-      const SizedBox(height: 8),
-      const Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 16),
-        child: _ShowcaseTitle("Cupertino"),
-      ),
-      SafariBar(
-        color: primary,
-        bgColor: Theme.of(context).colorScheme.surface,
-        secondaryColor: primary,
-      ),
-      const SizedBox(height: 16),
-      WrapWithFrostyBackground(
-        backgroundColor: Theme.of(context).colorScheme.surface,
-        // avoiding CupertinoNavigationBar because of:
-        // https://github.com/flutter/flutter/issues/42979
-        child: Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: <Widget>[
-              TextButton.icon(
-                label: Text(
-                  "Inbox",
-                  style: TextStyle(color: onSurface.withOpacity(0.452)),
+    return Column(
+      children: <Widget>[
+        const SizedBox(height: 8),
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 16),
+          child: _ShowcaseTitle("Cupertino"),
+        ),
+        SafariBar(color: primary, bgColor: Theme.of(context).colorScheme.surface, secondaryColor: primary),
+        const SizedBox(height: 16),
+        WrapWithFrostyBackground(
+          backgroundColor: Theme.of(context).colorScheme.surface,
+          // avoiding CupertinoNavigationBar because of:
+          // https://github.com/flutter/flutter/issues/42979
+          child: Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: <Widget>[
+                TextButton.icon(
+                  label: Text("Inbox", style: TextStyle(color: onSurface.withValues(alpha: 0.452))),
+                  icon: const Icon(Icons.inbox_rounded, size: 24),
+                  onPressed: () {},
                 ),
-                icon: const Icon(FeatherIcons.inbox, size: 24),
-                onPressed: () {},
-              ),
-              TextButton.icon(
-                label: Text(
-                  "Apps",
-                  style: TextStyle(color: onSurface.withOpacity(0.452)),
+                TextButton.icon(
+                  label: Text("Apps", style: TextStyle(color: onSurface.withValues(alpha: 0.452))),
+                  icon: const Icon(Icons.layers_rounded, size: 24),
+                  onPressed: () {},
                 ),
-                icon: const Icon(FeatherIcons.layers, size: 24),
-                onPressed: () {},
-              ),
-              TextButton.icon(
-                label: Text(
-                  "Discover",
-                  style: TextStyle(color: onSurface.withOpacity(0.452)),
+                TextButton.icon(
+                  label: Text("Discover", style: TextStyle(color: onSurface.withValues(alpha: 0.452))),
+                  icon: const Icon(Icons.workspace_premium_rounded, size: 24),
+                  onPressed: () {},
                 ),
-                icon: const Icon(FeatherIcons.award, size: 24),
-                onPressed: () {},
-              )
-            ],
+              ],
+            ),
           ),
         ),
-      ),
-    ]);
+      ],
+    );
   }
 }
 
-class WrapWithFrostyBackground extends StatelessWidget {
-  const WrapWithFrostyBackground({
-    required this.child,
-    required this.backgroundColor,
-    this.updateSystemUiOverlay = true,
-    this.border,
-    Key? key,
-  }) : super(key: key);
-
-  final Border? border;
-  final Widget child;
-  final bool updateSystemUiOverlay;
-  final Color backgroundColor;
-
+class const WrapWithFrostyBackground({
+  required final Widget child,
+  required final Color backgroundColor,
+  final bool updateSystemUiOverlay = true,
+  final Border? border,
+  super.key,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget? result = child;
 
     if (updateSystemUiOverlay) {
       final darkBackground = backgroundColor.computeLuminance() < 0.179;
-      final overlayStyle = darkBackground
-          ? SystemUiOverlayStyle.light
-          : SystemUiOverlayStyle.dark;
-      result = AnnotatedRegion<SystemUiOverlayStyle>(
-        value: overlayStyle,
-        sized: true,
-        child: result,
-      );
+      final overlayStyle = darkBackground ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark;
+      result = AnnotatedRegion<SystemUiOverlayStyle>(value: overlayStyle, sized: true, child: result);
     }
     final childWithBackground = DecoratedBox(
-      decoration: BoxDecoration(
-        border: border,
-        color: backgroundColor,
-      ),
+      decoration: BoxDecoration(border: border, color: backgroundColor),
       child: result,
     );
 
     return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0),
-        child: childWithBackground,
-      ),
+      child: BackdropFilter(filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0), child: childWithBackground),
     );
   }
 }
 
-class PrevPhotosTransparency extends StatefulWidget {
-  const PrevPhotosTransparency({
-    required this.primary,
-    Key? key,
-  }) : super(key: key);
-
-  final Color primary;
-
+class const PrevPhotosTransparency({required final Color primary, super.key}) extends StatefulWidget {
   @override
   _PrevPhotosTransparencyState createState() => _PrevPhotosTransparencyState();
 }
 
-class _PrevPhotosTransparencyState extends State<PrevPhotosTransparency> {
-  late double sliderValue = PageStorage.of(context)
-          .readState(context, identifier: const ValueKey("prevPhotosState")) ??
-      3 / 6;
+class _PrevPhotosTransparencyState() extends State<PrevPhotosTransparency> {
+  late double sliderValue =
+      PageStorage.of(context).readState(context, identifier: const ValueKey("prevPhotosState")) ?? 3 / 6;
 
   @override
   Widget build(BuildContext context) {
@@ -1327,9 +1037,7 @@ class _PrevPhotosTransparencyState extends State<PrevPhotosTransparency> {
             const SizedBox(width: 16),
             Text(
               "interval",
-              style: Theme.of(context).textTheme.bodySmall!.copyWith(
-                    color: Theme.of(context).colorScheme.onBackground,
-                  ),
+              style: Theme.of(context).textTheme.bodySmall!.copyWith(color: Theme.of(context).colorScheme.onSurface),
             ),
             Expanded(
               child: Slider(
@@ -1339,8 +1047,8 @@ class _PrevPhotosTransparencyState extends State<PrevPhotosTransparency> {
                 onChanged: (changed) {
                   setState(() {
                     sliderValue = changed;
-                    PageStorage.of(context).writeState(context, sliderValue,
-                        identifier: const ValueKey("prevPhotosState"));
+                    PageStorage.of(context)
+                        .writeState(context, sliderValue, identifier: const ValueKey("prevPhotosState"));
                   });
                 },
               ),
@@ -1355,9 +1063,7 @@ class _PrevPhotosTransparencyState extends State<PrevPhotosTransparency> {
             shrinkWrap: true,
             children: <Widget>[
               const SizedBox(width: 16),
-              for (double i = currentNumber, c = 0;
-                  c < 20 && i < 1;
-                  c++, i += currentNumber)
+              for (double i = currentNumber, c = 0; c < 20 && i < 1; c++, i += currentNumber)
                 _PhotosSemiTransparent(primary: widget.primary, opacity: i),
               const SizedBox(width: 16),
             ],
@@ -1368,19 +1074,12 @@ class _PrevPhotosTransparencyState extends State<PrevPhotosTransparency> {
   }
 }
 
-class _PrevPhotos extends StatelessWidget {
-  const _PrevPhotos({
-    required this.primary,
-    required this.background,
-    required this.surface,
-    required this.elevation,
-  });
-
-  final Color primary;
-  final Color background;
-  final Color surface;
-  final int elevation;
-
+class const _PrevPhotos({
+  required final Color primary,
+  required final Color background,
+  required final Color surface,
+  required final int elevation,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final secondary = Theme.of(context).colorScheme.secondary;
@@ -1393,7 +1092,7 @@ class _PrevPhotos extends StatelessWidget {
           style: GoogleFonts.heebo(
             fontSize: 18,
             fontWeight: FontWeight.w600,
-            color: Theme.of(context).colorScheme.onBackground,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
         PrevPhotosTransparency(primary: primary),
@@ -1427,7 +1126,7 @@ class _PrevPhotos extends StatelessWidget {
           style: GoogleFonts.heebo(
             fontSize: 18,
             fontWeight: FontWeight.w600,
-            color: Theme.of(context).colorScheme.onBackground,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
         const SizedBox(height: 16),
@@ -1453,7 +1152,7 @@ class _PrevPhotos extends StatelessWidget {
           style: GoogleFonts.heebo(
             fontSize: 18,
             fontWeight: FontWeight.w600,
-            color: Theme.of(context).colorScheme.onBackground,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
         _PrevSocial(primary: primary, secondary: secondary),
@@ -1461,11 +1160,7 @@ class _PrevPhotos extends StatelessWidget {
     );
   }
 
-  Widget generateItem(
-    Color color,
-    Color textColor,
-    String title,
-  ) {
+  Widget generateItem(Color color, Color textColor, String title) {
     return Row(
       children: <Widget>[
         for (double i = 0.10; i <= 0.20; i += 0.05)
@@ -1475,7 +1170,7 @@ class _PrevPhotos extends StatelessWidget {
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   elevation: 0,
-                  backgroundColor: color.withOpacity(i),
+                  backgroundColor: color.withValues(alpha: i),
                   shape: const RoundedRectangleBorder(),
                 ),
                 child: Column(
@@ -1497,66 +1192,40 @@ class _PrevPhotos extends StatelessWidget {
   }
 }
 
-class _ShowcaseTitle extends StatelessWidget {
-  const _ShowcaseTitle(this.title);
-
-  final String title;
-
+class const _ShowcaseTitle(final String title) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Text(
       title,
-      style: Theme.of(context).textTheme.titleLarge!.copyWith(
-            color: Theme.of(context).colorScheme.onBackground,
-          ),
+      style: Theme.of(context).textTheme.titleLarge!.copyWith(color: Theme.of(context).colorScheme.onSurface),
     );
   }
 }
 
-class _PrevSDKMonitor extends StatelessWidget {
-  const _PrevSDKMonitor({required this.primary, required this.elevation});
-
-  final Color primary;
-  final int elevation;
-
+class const _PrevSDKMonitor({required final Color primary, required final int elevation}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
       children: <Widget>[
         // SDK Monitor app
-        _SdkListTile(
-          title: "Light mode",
-          iconData: FeatherIcons.sun,
-          withSwitch: false,
-          elevation: elevation,
-        ),
+        _SdkListTile(title: "Light mode", iconData: Icons.light_mode_rounded, withSwitch: false, elevation: elevation),
         _SdkListTile(
           title: "Show system apps",
-          iconData: FeatherIcons.codesandbox,
+          iconData: Icons.view_in_ar_rounded,
           withSwitch: true,
           elevation: elevation,
         ),
-        _SdkListTile(
-          title: "About",
-          iconData: FeatherIcons.info,
-          elevation: elevation,
-        ),
+        _SdkListTile(title: "About", iconData: Icons.info_rounded, elevation: elevation),
       ],
     );
   }
 }
 
-class _PhotosElevationOverlay extends StatelessWidget {
-  const _PhotosElevationOverlay({
-    required this.primary,
-    required this.surface,
-    required this.elevation,
-  });
-
-  final Color primary;
-  final Color surface;
-  final double elevation;
-
+class const _PhotosElevationOverlay({
+  required final Color primary,
+  required final Color surface,
+  required final double elevation,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -1569,30 +1238,20 @@ class _PhotosElevationOverlay extends StatelessWidget {
             padding: const EdgeInsets.all(24.0),
           ),
           onPressed: () {},
-          child: Icon(
-            Icons.layers_outlined,
-            color: primary,
-            size: 24.0,
-          ),
+          child: Icon(Icons.layers_outlined, color: primary, size: 24.0),
         ),
         const SizedBox(height: 8),
         Text(
           "${elevation.round()} pt",
-          style: Theme.of(context).textTheme.bodySmall!.copyWith(
-                color: Theme.of(context).colorScheme.onBackground,
-              ),
-        )
+          style: Theme.of(context).textTheme.bodySmall!.copyWith(color: Theme.of(context).colorScheme.onSurface),
+        ),
       ],
     );
   }
 }
 
-class _PhotosSemiTransparent extends StatelessWidget {
-  const _PhotosSemiTransparent({required this.primary, required this.opacity});
-
-  final Color primary;
-  final double opacity;
-
+class const _PhotosSemiTransparent({required final Color primary, required final double opacity})
+    extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -1601,42 +1260,29 @@ class _PhotosSemiTransparent extends StatelessWidget {
         ElevatedButton(
           style: ElevatedButton.styleFrom(
             shape: const CircleBorder(),
-            backgroundColor: primary.withOpacity(opacity),
+            backgroundColor: primary.withValues(alpha: opacity),
             elevation: 0,
             padding: const EdgeInsets.all(24.0),
           ),
           onPressed: () {},
-          child: Icon(
-            FeatherIcons.film,
-            color: primary,
-            size: 16.0,
-          ),
+          child: Icon(Icons.movie_rounded, color: primary, size: 16.0),
         ),
         const SizedBox(height: 8),
         Text(
           "${(opacity * 100).round()}%",
-          style: Theme.of(context).textTheme.bodySmall!.copyWith(
-                color: Theme.of(context).colorScheme.onBackground,
-              ),
+          style: Theme.of(context).textTheme.bodySmall!.copyWith(color: Theme.of(context).colorScheme.onSurface),
         ),
       ],
     );
   }
 }
 
-class _SdkListTile extends StatelessWidget {
-  const _SdkListTile({
-    required this.title,
-    required this.iconData,
-    this.elevation = 1,
-    this.withSwitch,
-  });
-
-  final String title;
-  final IconData iconData;
-  final int elevation;
-  final bool? withSwitch;
-
+class const _SdkListTile({
+  required final String title,
+  required final IconData iconData,
+  final int elevation = 1,
+  final bool? withSwitch,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
@@ -1647,11 +1293,7 @@ class _SdkListTile extends StatelessWidget {
         padding: const EdgeInsets.all(16.0),
         child: Row(
           children: <Widget>[
-            Icon(
-              iconData,
-              size: 24,
-              color: Theme.of(context).colorScheme.onSurface,
-            ),
+            Icon(iconData, size: 24, color: Theme.of(context).colorScheme.onSurface),
             const SizedBox(width: 16),
             Expanded(
               child: Column(
@@ -1662,9 +1304,7 @@ class _SdkListTile extends StatelessWidget {
                     style: GoogleFonts.oswald(
                       fontSize: 20,
                       fontWeight: FontWeight.w500,
-                      textStyle: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurface,
-                      ),
+                      textStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                     ),
                   ),
                 ],
@@ -1675,7 +1315,7 @@ class _SdkListTile extends StatelessWidget {
                 height: 24,
                 child: Switch(
                   value: withSwitch!,
-                  activeColor: Theme.of(context).colorScheme.secondary,
+                  activeThumbColor: Theme.of(context).colorScheme.secondary,
                   onChanged: (changed) {},
                 ),
               ),

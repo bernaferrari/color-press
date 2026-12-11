@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:equatable/equatable.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hsluv/hsluvcolor.dart';
 import 'package:replay_bloc/replay_bloc.dart';
 
@@ -10,35 +10,19 @@ import '../util/color_util.dart';
 import '../util/constants.dart';
 import 'color_blindness_cubit.dart';
 
-class ColorsState extends Equatable {
-  const ColorsState({
-    required this.rgbColors,
-    required this.hsluvColors,
-    required this.rgbColorsWithBlindness,
-    required this.locked,
-    required this.selected,
-    required this.blindnessSelected,
-  });
-
-  final Map<ColorType, Color> rgbColors;
-  final Map<ColorType, HSLuvColor> hsluvColors;
-  final Map<ColorType, Color> rgbColorsWithBlindness;
-  final Map<ColorType, bool> locked;
-  final ColorType selected;
-  final int blindnessSelected;
-
+class const ColorsState({
+  required final Map<ColorType, Color> rgbColors,
+  required final Map<ColorType, HSLuvColor> hsluvColors,
+  required final Map<ColorType, Color> rgbColorsWithBlindness,
+  required final Map<ColorType, bool> locked,
+  required final ColorType selected,
+  required final int blindnessSelected,
+}) extends Equatable {
   @override
   String toString() => 'ColorsState with selected: $selected';
 
   @override
-  List<Object> get props => [
-        rgbColors,
-        hsluvColors,
-        locked,
-        rgbColorsWithBlindness,
-        selected,
-        blindnessSelected
-      ];
+  List<Object> get props => [rgbColors, hsluvColors, locked, rgbColorsWithBlindness, selected, blindnessSelected];
 
   ColorsState copyWith({
     Map<ColorType, Color>? rgbColors,
@@ -51,8 +35,7 @@ class ColorsState extends Equatable {
     return ColorsState(
       rgbColors: rgbColors ?? this.rgbColors,
       hsluvColors: hsluvColors ?? this.hsluvColors,
-      rgbColorsWithBlindness:
-          rgbColorsWithBlindness ?? this.rgbColorsWithBlindness,
+      rgbColorsWithBlindness: rgbColorsWithBlindness ?? this.rgbColorsWithBlindness,
       locked: locked ?? this.locked,
       selected: selected ?? this.selected,
       blindnessSelected: blindnessSelected ?? this.blindnessSelected,
@@ -60,13 +43,10 @@ class ColorsState extends Equatable {
   }
 }
 
-class ColorsCubit extends ReplayCubit<ColorsState> {
-  ColorsCubit(
-      ColorBlindnessCubit _colorBlindnessCubit, ColorsState initialState)
-      : super(initialState) {
+class ColorsCubit(ColorBlindnessCubit colorBlindnessCubit, ColorsState initialState) extends ReplayCubit<ColorsState> {
+  this : super(initialState) {
     limit = 50;
-    _blindnessSubscription =
-        _colorBlindnessCubit.stream.listen((stateValue) async {
+    _blindnessSubscription = colorBlindnessCubit.stream.listen((stateValue) async {
       updateBlindness(stateValue);
     });
   }
@@ -109,10 +89,7 @@ class ColorsCubit extends ReplayCubit<ColorsState> {
     );
   }
 
-  void updateLock({
-    required ColorType selectedLock,
-    required bool shouldLock,
-  }) {
+  void updateLock({required ColorType selectedLock, required bool shouldLock}) {
     final allRgb = Map<ColorType, Color>.from(state.rgbColors);
     final lock = Map<ColorType, bool>.from(state.locked);
     lock[selectedLock] = shouldLock;
@@ -121,11 +98,7 @@ class ColorsCubit extends ReplayCubit<ColorsState> {
 
     // Background needs to call [findColor] before Surface does, else
     // Surface will receive the previous Background color.
-    for (var key in [
-      ColorType.Background,
-      ColorType.Surface,
-      ColorType.Secondary,
-    ]) {
+    for (var key in [ColorType.Background, ColorType.Surface, ColorType.Secondary]) {
       // if it is null, Dart throws an exception
       if (lock[key] == true) {
         final updatedColor = _findColor(allRgb, key);
@@ -148,11 +121,7 @@ class ColorsCubit extends ReplayCubit<ColorsState> {
     );
   }
 
-  void updateColor({
-    ColorType? selected,
-    Color? rgbColor,
-    HSLuvColor? hsLuvColor,
-  }) {
+  void updateColor({ColorType? selected, Color? rgbColor, HSLuvColor? hsLuvColor}) {
     assert(rgbColor != null || hsLuvColor != null);
 
     final selectedLocal = selected ?? state.selected;
@@ -177,10 +146,7 @@ class ColorsCubit extends ReplayCubit<ColorsState> {
       state.copyWith(
         rgbColors: allRgb,
         hsluvColors: allLuv,
-        rgbColorsWithBlindness: _getBlindness(
-          allRgb,
-          state.blindnessSelected,
-        ),
+        rgbColorsWithBlindness: _getBlindness(allRgb, state.blindnessSelected),
         selected: selectedLocal,
       ),
     );
@@ -196,10 +162,7 @@ class ColorsCubit extends ReplayCubit<ColorsState> {
       state.copyWith(
         rgbColors: allRgb,
         hsluvColors: _convertToHSLuv(allRgb),
-        rgbColorsWithBlindness: _getBlindness(
-          allRgb,
-          state.blindnessSelected,
-        ),
+        rgbColorsWithBlindness: _getBlindness(allRgb, state.blindnessSelected),
         selected: selectedLocal,
       ),
     );
@@ -208,26 +171,18 @@ class ColorsCubit extends ReplayCubit<ColorsState> {
   void updateBlindness(int blindnessSelected) {
     emit(
       state.copyWith(
-        rgbColorsWithBlindness: _getBlindness(
-          state.rgbColors,
-          blindnessSelected,
-        ),
+        rgbColorsWithBlindness: _getBlindness(state.rgbColors, blindnessSelected),
         blindnessSelected: blindnessSelected,
       ),
     );
   }
 
   void updateSelected(ColorType selection) {
-    emit(
-      state.copyWith(selected: selection),
-    );
+    emit(state.copyWith(selected: selection));
   }
 
   // todo add a settings bloc that retrieve the preference shuffle and already shuffles.
-  void updateAllColors({
-    bool ignoreLock = false,
-    required Map<ColorType, Color> colors,
-  }) {
+  void updateAllColors({bool ignoreLock = false, required Map<ColorType, Color> colors}) {
     final allRgb = Map<ColorType, Color>.from(state.rgbColors);
 
     allRgb.forEach((title, _) {
@@ -271,10 +226,7 @@ class ColorsCubit extends ReplayCubit<ColorsState> {
       state.copyWith(
         rgbColors: allRgb,
         hsluvColors: _convertToHSLuv(allRgb),
-        rgbColorsWithBlindness: _getBlindness(
-          allRgb,
-          state.blindnessSelected,
-        ),
+        rgbColorsWithBlindness: _getBlindness(allRgb, state.blindnessSelected),
         locked: lock,
       ),
     );
@@ -305,9 +257,7 @@ class ColorsCubit extends ReplayCubit<ColorsState> {
     }
   }
 
-  static Map<ColorType, HSLuvColor> _convertToHSLuv(
-    Map<ColorType, Color> updatableMap,
-  ) {
+  static Map<ColorType, HSLuvColor> _convertToHSLuv(Map<ColorType, Color> updatableMap) {
     final luvMap = <ColorType, HSLuvColor>{};
 
     for (var key in updatableMap.keys) {
@@ -317,10 +267,7 @@ class ColorsCubit extends ReplayCubit<ColorsState> {
     return luvMap;
   }
 
-  Map<ColorType, Color> _getBlindness(
-    Map<ColorType, Color> updatableMap,
-    int index,
-  ) {
+  Map<ColorType, Color> _getBlindness(Map<ColorType, Color> updatableMap, int index) {
     if (index == 0) {
       return updatableMap;
     }

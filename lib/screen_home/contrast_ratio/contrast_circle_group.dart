@@ -1,22 +1,15 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../blocs/blocs.dart';
 import '../../util/constants.dart';
 import 'widgets/contrast_widgets.dart';
 
-class ContrastCircleGroup extends StatelessWidget {
-  const ContrastCircleGroup({
-    super.key,
-    required this.state,
-    required this.rgbColorsWithBlindness,
-    required this.isInCard,
-  });
-
-  final ContrastRatioState state;
-  final Map<ColorType, Color>? rgbColorsWithBlindness;
-  final bool isInCard;
-
+class const ContrastCircleGroup({
+  super.key,
+  required final ContrastRatioState state,
+  required final Map<ColorType, Color>? rgbColorsWithBlindness,
+  required final bool isInCard,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sizeCondition = MediaQuery.of(context).size.width > 850 || !isInCard;
@@ -26,43 +19,41 @@ class ContrastCircleGroup extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        if (state.selectedColorType == ColorType.Primary ||
-            state.selectedColorType == ColorType.Secondary) ...[
+        if (state.selectedColorType == ColorType.Primary || state.selectedColorType == ColorType.Secondary) ...[
           ContrastCircle(
-            title: describeEnum(state.selectedColorType),
-            subtitle: describeEnum(ColorType.Background),
+            title: state.selectedColorType.name,
+            subtitle: ColorType.Background.name,
             contrast: state.contrastValues[0],
             contrastingColor: rgbColorsWithBlindness![state.selectedColorType],
             circleColor: rgbColorsWithBlindness![ColorType.Background],
             sizeCondition: sizeCondition,
           ),
           ContrastCircle(
-            title: describeEnum(state.selectedColorType),
-            subtitle: describeEnum(ColorType.Surface),
+            title: state.selectedColorType.name,
+            subtitle: ColorType.Surface.name,
             contrast: state.contrastValues[1],
             contrastingColor: rgbColorsWithBlindness![state.selectedColorType],
             circleColor: rgbColorsWithBlindness![ColorType.Surface],
             sizeCondition: sizeCondition,
           ),
-        ] else if (state.selectedColorType == ColorType.Background ||
-            state.selectedColorType == ColorType.Surface) ...[
+        ] else if (state.selectedColorType == ColorType.Background || state.selectedColorType == ColorType.Surface) ...[
           ContrastCircle(
-            title: describeEnum(state.selectedColorType),
-            subtitle: describeEnum(ColorType.Primary),
+            title: state.selectedColorType.name,
+            subtitle: ColorType.Primary.name,
             contrast: state.contrastValues[0],
             contrastingColor: rgbColorsWithBlindness![ColorType.Primary],
             circleColor: rgbColorsWithBlindness![state.selectedColorType],
             sizeCondition: sizeCondition,
           ),
           ContrastCircle(
-            title: describeEnum(state.selectedColorType),
-            subtitle: describeEnum(ColorType.Secondary),
+            title: state.selectedColorType.name,
+            subtitle: ColorType.Secondary.name,
             contrast: state.contrastValues[1],
             contrastingColor: rgbColorsWithBlindness![ColorType.Secondary],
             circleColor: rgbColorsWithBlindness![state.selectedColorType],
             sizeCondition: sizeCondition,
           ),
-        ]
+        ],
       ],
     );
   }

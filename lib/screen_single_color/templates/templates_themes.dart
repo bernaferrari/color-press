@@ -1,19 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-class TemplateStruct {
-  const TemplateStruct({
-    required this.title,
-    required this.colors,
-    required this.contrastingColors,
-  });
-
-  final String title;
-
-  final List<Color> colors;
-
+class const TemplateStruct({
+  required final String title,
+  required final List<Color> colors,
+  required final List<Color> contrastingColors,
+}) {
   // the list of colors that contrat with [colors], either black or white,
   // to avoid calculating at runtime.
-  final List<Color> contrastingColors;
 }
 
 const darkTheme = [

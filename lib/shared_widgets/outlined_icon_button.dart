@@ -1,14 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-class OutlinedIconButton extends StatelessWidget {
-  const OutlinedIconButton(
-      {this.child, this.borderColor, this.onPressed, Key? key})
-      : super(key: key);
-
-  final VoidCallback? onPressed;
-  final Widget? child;
-  final Color? borderColor;
-
+class const OutlinedIconButton({
+  final Widget? child,
+  final Color? borderColor,
+  final VoidCallback? onPressed,
+  super.key,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
@@ -18,10 +15,7 @@ class OutlinedIconButton extends StatelessWidget {
         style: OutlinedButton.styleFrom(
           foregroundColor: Theme.of(context).colorScheme.onSurface,
           shape: const CircleBorder(),
-          side: BorderSide(
-            color: borderColor ??
-                Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
-          ),
+          side: BorderSide(color: borderColor ?? Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
           padding: EdgeInsets.zero,
         ),
         onPressed: onPressed,

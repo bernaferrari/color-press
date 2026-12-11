@@ -1,5 +1,5 @@
 import 'package:colorstudio/screen_home/color_blindness/list_simplified.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../blocs/color_blindness_cubit.dart';
@@ -7,21 +7,13 @@ import '../../util/constants.dart';
 import '../title_bar.dart';
 import 'list.dart';
 
-class ColorBlindnessCard extends StatefulWidget {
-  final Map<ColorType, Color> rgbColors;
-  final Map<ColorType, bool> locked;
-
-  const ColorBlindnessCard(
-    this.rgbColors,
-    this.locked, {
-    Key? key,
-  }) : super(key: key);
-
+class const ColorBlindnessCard(final Map<ColorType, Color> rgbColors, final Map<ColorType, bool> locked, {super.key})
+    extends StatefulWidget {
   @override
   _ColorBlindnessCardState createState() => _ColorBlindnessCardState();
 }
 
-class _ColorBlindnessCardState extends State<ColorBlindnessCard> {
+class _ColorBlindnessCardState() extends State<ColorBlindnessCard> {
   bool proMode = false;
 
   @override
@@ -36,10 +28,7 @@ class _ColorBlindnessCardState extends State<ColorBlindnessCard> {
             children: <Widget>[
               IconButton(
                 tooltip: "Pro Mode",
-                icon: Icon(
-                  Icons.list_alt_outlined,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
+                icon: Icon(Icons.list_alt_outlined, color: Theme.of(context).colorScheme.primary),
                 onPressed: () {
                   setState(() {
                     proMode = !proMode;
@@ -48,20 +37,14 @@ class _ColorBlindnessCardState extends State<ColorBlindnessCard> {
               ),
               IconButton(
                 tooltip: "Previous",
-                icon: Icon(
-                  Icons.chevron_left,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
+                icon: Icon(Icons.chevron_left, color: Theme.of(context).colorScheme.primary),
                 onPressed: () {
                   context.read<ColorBlindnessCubit>().decrement();
                 },
               ),
               IconButton(
                 tooltip: "Next",
-                icon: Icon(
-                  Icons.chevron_right,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
+                icon: Icon(Icons.chevron_right, color: Theme.of(context).colorScheme.primary),
                 onPressed: () {
                   context.read<ColorBlindnessCubit>().increment();
                 },
@@ -72,18 +55,12 @@ class _ColorBlindnessCardState extends State<ColorBlindnessCard> {
             height: 1,
             margin: const EdgeInsets.only(top: 1),
             width: double.infinity,
-            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.20),
+            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.20),
           ),
           if (proMode)
-            ColorBlindnessList(
-              contrastedList: widget.rgbColors,
-              locked: widget.locked,
-            )
+            ColorBlindnessList(contrastedList: widget.rgbColors, locked: widget.locked)
           else
-            ColorBlindnessListSimplified(
-              contrastedList: widget.rgbColors,
-              locked: widget.locked,
-            )
+            ColorBlindnessListSimplified(contrastedList: widget.rgbColors, locked: widget.locked),
         ],
       ),
     );

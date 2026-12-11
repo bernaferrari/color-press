@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hsluv/hsluvcolor.dart';
 
@@ -8,37 +8,25 @@ import 'expanded_item.dart';
 import 'same_as.dart';
 import 'widgets/expanded_section.dart';
 
-class SchemeExpandableItem extends StatefulWidget {
-  const SchemeExpandableItem(
-    this.rgbColors,
-    this.colorWithBlindness,
-    this.hsluvColors,
-    this.locked, {
-    super.key,
-  });
-
-  final Map<ColorType, Color> rgbColors;
-  final Map<ColorType, Color> colorWithBlindness;
-  final Map<ColorType, HSLuvColor> hsluvColors;
-  final Map<ColorType, bool> locked;
-
+class const SchemeExpandableItem(
+  final Map<ColorType, Color> rgbColors,
+  final Map<ColorType, Color> colorWithBlindness,
+  final Map<ColorType, HSLuvColor> hsluvColors,
+  final Map<ColorType, bool> locked, {
+  super.key,
+}) extends StatefulWidget {
   @override
   State<SchemeExpandableItem> createState() => _SchemeExpandableItemState();
 }
 
-class _SchemeExpandableItemState extends State<SchemeExpandableItem> {
-  late int index = PageStorage.of(context).readState(context,
-          identifier: const ValueKey<String>("SchemeExpandableItem")) ??
-      -1;
+class _SchemeExpandableItemState() extends State<SchemeExpandableItem> {
+  late int index =
+      PageStorage.of(context).readState(context, identifier: const ValueKey<String>("SchemeExpandableItem")) ?? -1;
 
   void onValueChanged(int newValue) {
     setState(() {
       index = newValue;
-      PageStorage.of(context).writeState(
-        context,
-        index,
-        identifier: const ValueKey<String>("SchemeExpandableItem"),
-      );
+      PageStorage.of(context).writeState(context, index, identifier: const ValueKey<String>("SchemeExpandableItem"));
     });
   }
 
@@ -73,23 +61,14 @@ class _SchemeExpandableItemState extends State<SchemeExpandableItem> {
   }
 }
 
-class _ExpandedAnimated extends StatelessWidget {
-  const _ExpandedAnimated({
-    required this.expanded,
-    required this.rgbColor,
-    required this.hsluvColor,
-    required this.rgbColorWithBlindness,
-    required this.selected,
-    this.isLocked,
-  });
-
-  final bool expanded;
-  final Color rgbColor;
-  final HSLuvColor hsluvColor;
-  final Color rgbColorWithBlindness;
-  final ColorType selected;
-  final bool? isLocked;
-
+class const _ExpandedAnimated({
+  required final bool expanded,
+  required final Color rgbColor,
+  required final HSLuvColor hsluvColor,
+  required final Color rgbColorWithBlindness,
+  required final ColorType selected,
+  final bool? isLocked,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = hsluvColor.lightness < kLightnessThreshold
@@ -99,25 +78,21 @@ class _ExpandedAnimated extends StatelessWidget {
     return ExpandedSection(
       expand: expanded,
       child: Theme(
-        data: ThemeData.from(
-          colorScheme: scheme,
-          textTheme: TextTheme(
-            labelLarge: GoogleFonts.lato(),
-            bodyMedium: GoogleFonts.lato(
-              fontWeight: FontWeight.w400,
-              fontSize: 14,
-            ),
-          ),
-        ).copyWith(
-          buttonTheme: ButtonThemeData(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-              side: BorderSide(
-                color: scheme.onSurface.withOpacity(0.70),
+        data:
+            ThemeData.from(
+              colorScheme: scheme,
+              textTheme: TextTheme(
+                labelLarge: GoogleFonts.lato(),
+                bodyMedium: GoogleFonts.lato(fontWeight: FontWeight.w400, fontSize: 14),
+              ),
+            ).copyWith(
+              buttonTheme: ButtonThemeData(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  side: BorderSide(color: scheme.onSurface.withValues(alpha: 0.70)),
+                ),
               ),
             ),
-          ),
-        ),
         child: Container(
           color: rgbColorWithBlindness,
           child: AnimatedSwitcher(
@@ -127,11 +102,7 @@ class _ExpandedAnimated extends StatelessWidget {
               return SizeTransition(sizeFactor: animation, child: child);
             },
             child: (isLocked ?? false)
-                ? SameAs(
-                    selected: selected,
-                    color: rgbColor,
-                    lightness: hsluvColor.lightness,
-                  )
+                ? SameAs(selected: selected, color: rgbColor, lightness: hsluvColor.lightness)
                 : SchemeExpandedItem(
                     rgbColor: rgbColor,
                     hsLuvColor: hsluvColor,

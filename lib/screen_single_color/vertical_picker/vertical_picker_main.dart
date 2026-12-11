@@ -1,8 +1,7 @@
 import 'dart:math' as math;
 
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_feather_icons/flutter_feather_icons.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:hsluv/hsluvcolor.dart';
@@ -20,82 +19,57 @@ import 'hsluv_selector.dart';
 import 'hsv_selector.dart';
 import 'picker_list.dart';
 
-class HSVerticalPicker extends StatefulWidget {
-  const HSVerticalPicker({
-    required this.color,
-    required this.hsLuvColor,
-    Key? key,
-  }) : super(key: key);
-
-  final Color color;
-  final HSLuvColor hsLuvColor;
-
+class const HSVerticalPicker({required final Color color, required final HSLuvColor hsLuvColor, super.key})
+    extends StatefulWidget {
   @override
   _HSVerticalPickerState createState() => _HSVerticalPickerState();
 }
 
-class _HSVerticalPickerState extends State<HSVerticalPicker> {
-  late int currentSegment = PageStorage.of(context)
-          .readState(context, identifier: const ValueKey("verticalSelected")) ??
-      0;
+class _HSVerticalPickerState() extends State<HSVerticalPicker> {
+  late int currentSegment =
+      PageStorage.of(context).readState(context, identifier: const ValueKey("verticalSelected")) ?? 0;
 
   void onValueChanged(int? newValue) {
     setState(() {
       currentSegment = newValue!;
-      PageStorage.of(context).writeState(
-        context,
-        currentSegment,
-        identifier: const ValueKey("verticalSelected"),
-      );
+      PageStorage.of(context).writeState(context, currentSegment, identifier: const ValueKey("verticalSelected"));
     });
   }
 
-  final Map<int, Widget> children = const <int, Widget>{
-    0: Text("HSLuv"),
-    1: Text("HSV"),
-  };
+  final Map<int, Widget> children = const <int, Widget>{0: Text("HSLuv"), 1: Text("HSV")};
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          "${currentSegment == 0 ? "HSLuv" : "HSV"} Picker",
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
+        title: Text("${currentSegment == 0 ? "HSLuv" : "HSV"} Picker", style: Theme.of(context).textTheme.titleLarge),
         elevation: 0,
         centerTitle: false,
         backgroundColor: widget.color,
-        leading: BackButton(
-          color: Theme.of(context).colorScheme.onBackground,
-        ),
+        leading: BackButton(color: Theme.of(context).colorScheme.onSurface),
         actions: <Widget>[
           Center(child: ColorSearchButton(color: widget.color)),
           const SizedBox(width: 8),
           OutlinedIconButton(
-            child: const Icon(FeatherIcons.moreHorizontal, size: 16),
+            child: const Icon(Icons.more_horiz_rounded, size: 16),
             onPressed: () {
               showDialog<dynamic>(
-                  context: context,
-                  builder: (_) {
-                    return AlertDialog(
-                      contentPadding: const EdgeInsets.all(24),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      backgroundColor: widget.color,
-                      content: Card(
-                        clipBehavior: Clip.antiAlias,
-                        margin: EdgeInsets.zero,
-                        color: Theme.of(context)
-                            .colorScheme
-                            .background
-                            .withOpacity(kVeryTransparent),
-                        elevation: 0,
-                        child: const MoreColors(activeColor: Colors.green),
-                      ),
-                    );
-                  });
+                context: context,
+                builder: (_) {
+                  return AlertDialog(
+                    contentPadding: const EdgeInsets.all(24),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    backgroundColor: widget.color,
+                    content: Card(
+                      clipBehavior: Clip.antiAlias,
+                      margin: EdgeInsets.zero,
+                      color: Theme.of(context).colorScheme.surface.withValues(alpha: kVeryTransparent),
+                      elevation: 0,
+                      child: const MoreColors(activeColor: Colors.green),
+                    ),
+                  );
+                },
+              );
             },
           ),
           const SizedBox(width: 8),
@@ -107,18 +81,12 @@ class _HSVerticalPickerState extends State<HSVerticalPicker> {
           SizedBox(
             width: 500,
             child: Padding(
-              padding: const EdgeInsets.only(
-                left: 16.0,
-                right: 16,
-                top: 16,
-                bottom: 12,
-              ),
+              padding: const EdgeInsets.only(left: 16.0, right: 16, top: 16, bottom: 12),
               child: CupertinoSlidingSegmentedControl<int>(
-                backgroundColor:
-                    Theme.of(context).colorScheme.onSurface.withOpacity(0.20),
+                backgroundColor: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.20),
                 thumbColor: compositeColors(
                   // this is needed, else component gets ugly with shadow.
-                  Theme.of(context).colorScheme.background,
+                  Theme.of(context).colorScheme.surface,
                   Theme.of(context).colorScheme.primary,
                   0.20,
                 ),
@@ -133,14 +101,8 @@ class _HSVerticalPickerState extends State<HSVerticalPicker> {
               valueListenable: Hive.box<dynamic>("settings").listenable(),
               builder: (_, Box box, Widget? child) {
                 return currentSegment == 0
-                    ? HSLuvSelector(
-                        color: widget.hsLuvColor,
-                        moreColors: box.get("moreItems", defaultValue: false),
-                      )
-                    : HSVSelector(
-                        color: widget.color,
-                        moreColors: box.get("moreItems", defaultValue: false),
-                      );
+                    ? HSLuvSelector(color: widget.hsLuvColor, moreColors: box.get("moreItems", defaultValue: false))
+                    : HSVSelector(color: widget.color, moreColors: box.get("moreItems", defaultValue: false));
               },
             ),
           ),
@@ -150,43 +112,29 @@ class _HSVerticalPickerState extends State<HSVerticalPicker> {
   }
 }
 
-class HSGenericScreen extends StatefulWidget {
-  const HSGenericScreen({
-    this.color,
-    this.kind,
-    this.fetchHue,
-    this.fetchSat,
-    this.fetchLight,
-    this.hueTitle,
-    this.satTitle,
-    this.lightTitle,
-    this.toneSize,
-    Key? key,
-  }) : super(key: key);
-
-  final HSInterColor? color;
-  final HSInterType? kind;
-  final List<ColorWithInter> Function()? fetchHue;
-  final List<ColorWithInter> Function()? fetchSat;
-  final List<ColorWithInter> Function()? fetchLight;
-
-  final int? toneSize;
-  final String? hueTitle;
-  final String? satTitle;
-  final String? lightTitle;
-
+class const HSGenericScreen({
+  final HSInterColor? color,
+  final HSInterType? kind,
+  final List<ColorWithInter> Function()? fetchHue,
+  final List<ColorWithInter> Function()? fetchSat,
+  final List<ColorWithInter> Function()? fetchLight,
+  final String? hueTitle,
+  final String? satTitle,
+  final String? lightTitle,
+  final int? toneSize,
+  super.key,
+}) extends StatefulWidget {
   @override
   _HSGenericScreenState createState() => _HSGenericScreenState();
 }
 
-class _HSGenericScreenState extends State<HSGenericScreen> {
+class _HSGenericScreenState() extends State<HSGenericScreen> {
   double addValue = 0.0;
   double addSaturation = 0.0;
   bool satSelected = false;
   bool fiveSelected = false;
-  late int expanded = PageStorage.of(context).readState(context,
-          identifier: const ValueKey<String>("VerticalSelector")) ??
-      0;
+  late int expanded =
+      PageStorage.of(context).readState(context, identifier: const ValueKey<String>("VerticalSelector")) ?? 0;
 
   double interval(double value, double min, double max) {
     return math.min(math.max(value, min), max);
@@ -195,8 +143,7 @@ class _HSGenericScreenState extends State<HSGenericScreen> {
   void modifyAndSaveExpanded(int updatedValue) {
     setState(() {
       expanded = updatedValue;
-      PageStorage.of(context).writeState(context, expanded,
-          identifier: const ValueKey<String>("VerticalSelector"));
+      PageStorage.of(context).writeState(context, expanded, identifier: const ValueKey<String>("VerticalSelector"));
     });
   }
 
@@ -220,31 +167,33 @@ class _HSGenericScreenState extends State<HSGenericScreen> {
     //     : Colors.white.withOpacity(0.40);
 
     final Widget hueWidget = ExpandableColorBar(
-        kind: widget.kind!,
-        title: widget.hueTitle!,
-        expanded: expanded,
-        sectionIndex: 0,
-        listSize: hueLen,
-        isInfinite: true,
-        colorsList: hue,
-        onTitlePressed: () => modifyAndSaveExpanded(0),
-        onColorPressed: (c) {
-          modifyAndSaveExpanded(0);
-          colorSelected(context, c);
-        });
+      kind: widget.kind!,
+      title: widget.hueTitle!,
+      expanded: expanded,
+      sectionIndex: 0,
+      listSize: hueLen,
+      isInfinite: true,
+      colorsList: hue,
+      onTitlePressed: () => modifyAndSaveExpanded(0),
+      onColorPressed: (c) {
+        modifyAndSaveExpanded(0);
+        colorSelected(context, c);
+      },
+    );
 
     final satWidget = ExpandableColorBar(
-        kind: widget.kind!,
-        title: widget.satTitle!,
-        expanded: expanded,
-        sectionIndex: 1,
-        listSize: widget.toneSize!,
-        colorsList: tones,
-        onTitlePressed: () => modifyAndSaveExpanded(1),
-        onColorPressed: (c) {
-          modifyAndSaveExpanded(1);
-          colorSelected(context, c);
-        });
+      kind: widget.kind!,
+      title: widget.satTitle!,
+      expanded: expanded,
+      sectionIndex: 1,
+      listSize: widget.toneSize!,
+      colorsList: tones,
+      onTitlePressed: () => modifyAndSaveExpanded(1),
+      onColorPressed: (c) {
+        modifyAndSaveExpanded(1);
+        colorSelected(context, c);
+      },
+    );
 
     final valueWidget = ExpandableColorBar(
       kind: widget.kind!,
@@ -264,23 +213,16 @@ class _HSGenericScreenState extends State<HSGenericScreen> {
 
     return Theme(
       data: Theme.of(context).copyWith(
-        textTheme: Theme.of(context).textTheme.copyWith(
-              bodySmall: GoogleFonts.b612Mono(),
-              labelLarge: GoogleFonts.b612Mono(),
-            ),
+        textTheme: Theme.of(context).textTheme
+            .copyWith(bodySmall: GoogleFonts.b612Mono(), labelLarge: GoogleFonts.b612Mono()),
         cardTheme: Theme.of(context).cardTheme.copyWith(
-              margin: EdgeInsets.zero,
-              clipBehavior: Clip.antiAlias,
-              shape: RoundedRectangleBorder(
-                side: BorderSide(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .onBackground
-                      .withOpacity(0.40),
-                ),
-                borderRadius: BorderRadius.circular(defaultRadius),
-              ),
-            ),
+          margin: EdgeInsets.zero,
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(
+            side: BorderSide(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.40)),
+            borderRadius: BorderRadius.circular(defaultRadius),
+          ),
+        ),
       ),
       child: Center(
         child: ConstrainedBox(
@@ -292,39 +234,29 @@ class _HSGenericScreenState extends State<HSGenericScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 16.0),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
-                    children: spaceRow(
-                      16,
-                      <Widget>[
-                        for (int i = 0; i < 3; i++)
-                          Flexible(
-                            flex: (i == expanded) ? 1 : 0,
-                            child: LayoutBuilder(
-                              // thanks Remi Rousselet for the idea!
-                              builder: (_, builder) {
-                                return AnimatedContainer(
-                                  width:
-                                      (i == expanded) ? builder.maxWidth : 64,
-                                  duration: const Duration(milliseconds: 250),
-                                  curve: (i == expanded)
-                                      ? Curves.easeOut
-                                      : Curves.easeIn,
-                                  child: widgets[i],
-                                );
-                              },
-                            ),
+                    children: spaceRow(16, <Widget>[
+                      for (int i = 0; i < 3; i++)
+                        Flexible(
+                          flex: (i == expanded) ? 1 : 0,
+                          child: LayoutBuilder(
+                            // thanks Remi Rousselet for the idea!
+                            builder: (_, builder) {
+                              return AnimatedContainer(
+                                width: (i == expanded) ? builder.maxWidth : 64,
+                                duration: const Duration(milliseconds: 250),
+                                curve: (i == expanded) ? Curves.easeOut : Curves.easeIn,
+                                child: widgets[i],
+                              );
+                            },
                           ),
-                      ],
-                    ),
+                        ),
+                    ]),
                   ),
                 ),
               ),
               Padding(
                 padding: const EdgeInsets.only(top: 12, bottom: 12),
-                child: Text(
-                  color.toString(),
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.b612Mono(),
-                ),
+                child: Text(color.toString(), overflow: TextOverflow.ellipsis, style: GoogleFonts.b612Mono()),
               ),
             ],
           ),

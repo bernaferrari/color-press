@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hive/hive.dart';
 import 'package:hsluv/hsluvcolor.dart';
@@ -9,20 +9,13 @@ import '../../util/shuffle_color.dart';
 import '../title_bar.dart';
 import 'expandable_item.dart';
 
-class ColorSchemeCard extends StatelessWidget {
-  const ColorSchemeCard({
-    required this.rgbColors,
-    required this.rgbColorsWithBlindness,
-    required this.hsluvColors,
-    required this.locked,
-    Key? key,
-  }) : super(key: key);
-
-  final Map<ColorType, Color> rgbColors;
-  final Map<ColorType, Color> rgbColorsWithBlindness;
-  final Map<ColorType, HSLuvColor> hsluvColors;
-  final Map<ColorType, bool> locked;
-
+class const ColorSchemeCard({
+  required final Map<ColorType, Color> rgbColors,
+  required final Map<ColorType, Color> rgbColorsWithBlindness,
+  required final Map<ColorType, HSLuvColor> hsluvColors,
+  required final Map<ColorType, bool> locked,
+  super.key,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // final isiPad = MediaQuery.of(context).size.width > 600;
@@ -36,17 +29,11 @@ class ColorSchemeCard extends StatelessWidget {
             children: <Widget>[
               IconButton(
                 tooltip: "Randomise colors",
-                icon: Icon(
-                  Icons.shuffle_rounded,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
+                icon: Icon(Icons.shuffle_rounded, color: Theme.of(context).colorScheme.primary),
                 onPressed: () async {
                   final box = await Hive.openBox<dynamic>('settings');
                   final int? pref = box.get('shuffle', defaultValue: 0);
-                  context.read<ColorsCubit>().updateAllColors(
-                        ignoreLock: false,
-                        colors: getRandomPreference(pref),
-                      );
+                  context.read<ColorsCubit>().updateAllColors(ignoreLock: false, colors: getRandomPreference(pref));
                 },
               ),
             ],
@@ -55,7 +42,7 @@ class ColorSchemeCard extends StatelessWidget {
             height: 1,
             margin: const EdgeInsets.all(1),
             width: double.infinity,
-            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.20),
+            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.20),
           ),
           // if (!kIsWeb)
           //   Divider(
@@ -63,12 +50,7 @@ class ColorSchemeCard extends StatelessWidget {
           //     indent: 1,
           //     endIndent: 1,
           //   ),
-          SchemeExpandableItem(
-            rgbColors,
-            rgbColorsWithBlindness,
-            hsluvColors,
-            locked,
-          ),
+          SchemeExpandableItem(rgbColors, rgbColorsWithBlindness, hsluvColors, locked),
         ],
       ),
     );

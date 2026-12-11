@@ -1,45 +1,30 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../blocs/blocs.dart';
 import '../../util/widget_space.dart';
 
-class DynamicTemplatePreview extends StatelessWidget {
-  const DynamicTemplatePreview({
-    required this.backgroundColor,
-    required this.surfaceColor,
-    this.title = '',
-    this.isDynamic,
-    Key? key,
-  }) : super(key: key);
-
-  final Color backgroundColor;
-  final Color surfaceColor;
-  final String title;
-  final bool? isDynamic;
-
+class const DynamicTemplatePreview({
+  required final Color backgroundColor,
+  required final Color surfaceColor,
+  final String title = '',
+  final bool? isDynamic,
+  super.key,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // final onPrimary = contrastingColors[0];
     // final onBackground = contrastingColors[1];
 
-    final colorWithBlindList = [
-      Theme.of(context).colorScheme.primary,
-      surfaceColor,
-      backgroundColor,
-    ];
+    final colorWithBlindList = [Theme.of(context).colorScheme.primary, surfaceColor, backgroundColor];
 
     return OutlinedButton(
       style: OutlinedButton.styleFrom(
         padding: const EdgeInsets.all(8.0),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-        ),
-        side: BorderSide(
-          color: Theme.of(context).colorScheme.onBackground.withOpacity(0.40),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        side: BorderSide(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.40)),
       ),
       clipBehavior: Clip.antiAlias,
       onPressed: () {},
@@ -89,19 +74,9 @@ class DynamicTemplatePreview extends StatelessWidget {
                         child: Row(
                           mainAxisSize: MainAxisSize.max,
                           children: [
-                            Expanded(
-                              child: Container(
-                                color: Theme.of(context).colorScheme.surface,
-                              ),
-                            ),
+                            Expanded(child: Container(color: Theme.of(context).colorScheme.surface)),
                             if (isDynamic!)
-                              Expanded(
-                                flex: 2,
-                                child: Container(
-                                  color:
-                                      Theme.of(context).colorScheme.background,
-                                ),
-                              ),
+                              Expanded(flex: 2, child: Container(color: Theme.of(context).colorScheme.surface)),
                           ],
                         ),
                       ),
@@ -220,12 +195,12 @@ class DynamicTemplatePreview extends StatelessWidget {
 
     return ElevatedButton(
       style: ElevatedButton.styleFrom(
-        backgroundColor: Theme.of(context).colorScheme.background,
+        backgroundColor: Theme.of(context).colorScheme.surface,
         padding: const EdgeInsets.all(8.0),
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(8),
-          side: BorderSide(color: Colors.white.withOpacity(0.15)),
+          side: BorderSide(color: Colors.white.withValues(alpha: 0.15)),
         ),
       ),
       clipBehavior: Clip.antiAlias,
@@ -233,111 +208,74 @@ class DynamicTemplatePreview extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.center,
-        children: spaceRow(
-          8.0,
-          [
-            SizedBox(
-              width: 36,
+        children: spaceRow(8.0, [
+          SizedBox(
+            width: 36,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: spaceColumn(4, [
+                Transform.rotate(angle: -1 * math.pi / 180, child: _CalendarView()),
+                // _MissionControlView(),
+              ]),
+            ),
+          ),
+          Transform.rotate(
+            angle: 0.5 * math.pi / 180,
+            child: SizedBox(
+              width: 64,
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: spaceColumn(
-                  4,
-                  [
-                    Transform.rotate(
-                      angle: -1 * math.pi / 180,
-                      child: _CalendarView(),
-                    ),
-                    // _MissionControlView(),
-                  ],
-                ),
-              ),
-            ),
-            Transform.rotate(
-              angle: 0.5 * math.pi / 180,
-              child: SizedBox(
-                width: 64,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: spaceColumn(
-                    4,
-                    [
-                      const Text(
-                        "Sat, Dec 5",
-                        textAlign: TextAlign.start,
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      Row(
-                        children: spaceRow(
-                          4,
-                          [
-                            Container(
-                              width: 18,
-                              height: 18,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(4),
-                                color: Theme.of(context).colorScheme.primary,
-                              ),
-                              child: Icon(
-                                Icons.wifi_rounded,
-                                color: Theme.of(context).colorScheme.background,
-                                size: 12,
-                              ),
-                            ),
-                            Container(
-                              width: 18,
-                              height: 18,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(4),
-                                color: Theme.of(context).colorScheme.surface,
-                              ),
-                              child: Icon(
-                                Icons.alt_route,
-                                color: Theme.of(context).colorScheme.primary,
-                                size: 12,
-                              ),
-                            ),
-                            Container(
-                              width: 18,
-                              height: 18,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(4),
-                                color: Theme.of(context).colorScheme.surface,
-                              ),
-                              child: Icon(
-                                Icons.highlight_outlined,
-                                color: Theme.of(context).colorScheme.background,
-                                size: 12,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      // _FakeSlider(),
-                    ],
+                children: spaceColumn(4, [
+                  const Text(
+                    "Sat, Dec 5",
+                    textAlign: TextAlign.start,
+                    style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700),
                   ),
-                ),
+                  Row(
+                    children: spaceRow(4, [
+                      Container(
+                        width: 18,
+                        height: 18,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(4),
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
+                        child: Icon(Icons.wifi_rounded, color: Theme.of(context).colorScheme.surface, size: 12),
+                      ),
+                      Container(
+                        width: 18,
+                        height: 18,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(4),
+                          color: Theme.of(context).colorScheme.surface,
+                        ),
+                        child: Icon(Icons.alt_route, color: Theme.of(context).colorScheme.primary, size: 12),
+                      ),
+                      Container(
+                        width: 18,
+                        height: 18,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(4),
+                          color: Theme.of(context).colorScheme.surface,
+                        ),
+                        child: Icon(Icons.highlight_outlined, color: Theme.of(context).colorScheme.surface, size: 12),
+                      ),
+                    ]),
+                  ),
+                  // _FakeSlider(),
+                ]),
               ),
             ),
-          ],
-        ),
+          ),
+        ]),
       ),
     );
   }
 }
 
-class HexButton extends StatelessWidget {
-  final String text;
-  final Color color;
-  final Color onColor;
-
-  const HexButton(this.text, this.color, this.onColor, {super.key});
-
+class const HexButton(final String text, final Color color, final Color onColor, {super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
@@ -348,8 +286,8 @@ class HexButton extends StatelessWidget {
           backgroundColor: color,
           elevation: 0,
           shape: const CircleBorder(
-              // borderRadius: BorderRadius.circular(8.0),
-              ),
+            // borderRadius: BorderRadius.circular(8.0),
+          ),
         ),
         onPressed: () {
           context.read<ColorsCubit>().updateRgbColor(rgbColor: color);
@@ -360,16 +298,8 @@ class HexButton extends StatelessWidget {
   }
 }
 
-class RowColorItem extends StatelessWidget {
-  const RowColorItem({
-    required this.color,
-    this.isPrimary = false,
-    Key? key,
-  }) : super(key: key);
-
-  final Color color;
-  final bool isPrimary;
-
+class const RowColorItem({required final Color color, final bool isPrimary = false, super.key})
+    extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
@@ -377,7 +307,7 @@ class RowColorItem extends StatelessWidget {
       child: Container(
         height: 32,
         decoration: BoxDecoration(
-          color: color.withOpacity(0.20),
+          color: color.withValues(alpha: 0.20),
           // borderRadius: BorderRadius.circular(4),
           border: Border(
             //   color: color,
@@ -392,19 +322,13 @@ class RowColorItem extends StatelessWidget {
         //     color: color,
         //   ),
         // ),
-        child: Center(
-          child: Icon(
-            isPrimary ? Icons.waves : Icons.ac_unit_rounded,
-            size: 16,
-            color: color,
-          ),
-        ),
+        child: Center(child: Icon(isPrimary ? Icons.waves : Icons.ac_unit_rounded, size: 16, color: color)),
       ),
     );
   }
 }
 
-class _CalendarView extends StatelessWidget {
+class const _CalendarView() extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AspectRatio(
@@ -447,11 +371,7 @@ class _CalendarView extends StatelessWidget {
               child: const Center(
                 child: Text(
                   "5",
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700),
                 ),
               ),
             ),
@@ -462,7 +382,7 @@ class _CalendarView extends StatelessWidget {
   }
 }
 
-class _MissionControlView extends StatelessWidget {
+class const _MissionControlView() extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Expanded(
@@ -475,10 +395,7 @@ class _MissionControlView extends StatelessWidget {
             bottom: 8,
             child: Container(
               height: double.infinity,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(4),
-                color: const Color(0xff383838),
-              ),
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(4), color: const Color(0xff383838)),
             ),
           ),
           Positioned(
@@ -489,10 +406,7 @@ class _MissionControlView extends StatelessWidget {
               child: Container(
                 width: 16,
                 height: 16,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(4),
-                  color: const Color(0xffeb5757),
-                ),
+                decoration: BoxDecoration(borderRadius: BorderRadius.circular(4), color: const Color(0xffeb5757)),
               ),
             ),
           ),
@@ -509,7 +423,7 @@ class _MissionControlView extends StatelessWidget {
                   bottomLeft: Radius.circular(0),
                   bottomRight: Radius.circular(0),
                 ),
-                color: Colors.white.withOpacity(0.4),
+                color: Colors.white.withValues(alpha: 0.4),
               ),
             ),
           ),
@@ -519,54 +433,53 @@ class _MissionControlView extends StatelessWidget {
   }
 }
 
-class _FakeSlider extends StatelessWidget {
+class const _FakeSlider() extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       height: 6,
-      child: LayoutBuilder(builder: (context, constraints) {
-        return Stack(
-          children: [
-            Positioned(
-              right: 0,
-              top: 2,
-              child: Container(
-                width: constraints.maxWidth / 2,
-                height: 2,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(4),
-                  color: Theme.of(context).colorScheme.surface,
-                ),
-              ),
-            ),
-            Positioned(
-              left: 0,
-              top: 2,
-              child: Container(
-                width: constraints.maxWidth / 2,
-                height: 2,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(4),
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-              ),
-            ),
-            Positioned.fill(
-              child: Align(
-                alignment: Alignment.center,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          return Stack(
+            children: [
+              Positioned(
+                right: 0,
+                top: 2,
                 child: Container(
-                  width: 6,
-                  height: 6,
+                  width: constraints.maxWidth / 2,
+                  height: 2,
                   decoration: BoxDecoration(
-                    shape: BoxShape.circle,
+                    borderRadius: BorderRadius.circular(4),
+                    color: Theme.of(context).colorScheme.surface,
+                  ),
+                ),
+              ),
+              Positioned(
+                left: 0,
+                top: 2,
+                child: Container(
+                  width: constraints.maxWidth / 2,
+                  height: 2,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(4),
                     color: Theme.of(context).colorScheme.primary,
                   ),
                 ),
               ),
-            ),
-          ],
-        );
-      }),
+              Positioned.fill(
+                child: Align(
+                  alignment: Alignment.center,
+                  child: Container(
+                    width: 6,
+                    height: 6,
+                    decoration: BoxDecoration(shape: BoxShape.circle, color: Theme.of(context).colorScheme.primary),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 }

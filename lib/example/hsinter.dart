@@ -1,10 +1,10 @@
 import 'dart:math' as math;
 
 import 'package:equatable/equatable.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:hsluv/hsluvcolor.dart';
 
-enum HSInterType {
+enum HSInterType() {
   HSLuv,
   HSV,
 }
@@ -13,15 +13,18 @@ enum HSInterType {
 /// It is made to wrap both HSV and HSLuv with the same interface.
 /// It could also be easily extended to HSL and others.
 @immutable
-class HSInterColor extends Equatable {
+class const HSInterColor.fromHSInter(
+  final double hue,
+  final double saturation,
+  final double lightness,
+  final HSInterType kind,
+
+  /// [maxValue] is 100.0 for HSLuv and 1.0 for HSV.
+  /// They use different scales, so this is necessary.
+  final double maxValue,
+) extends Equatable {
   /// Creates a [HSInterColor].
-  const HSInterColor.fromHSInter(
-    this.hue,
-    this.saturation,
-    this.lightness,
-    this.kind,
-    this.maxValue,
-  );
+  this;
 
   /// Creates an [HSInterColor] from an RGB [Color].
   ///
@@ -41,16 +44,13 @@ class HSInterColor extends Equatable {
 
     if (kind == HSInterType.HSLuv) {
       final luv = HSLuvColor.fromColor(color);
-      return HSInterColor.fromHSInter(
-          luv.hue, luv.saturation, luv.lightness, kind, maxV);
+      return HSInterColor.fromHSInter(luv.hue, luv.saturation, luv.lightness, kind, maxV);
     } else if (kind == HSInterType.HSV) {
       final hsv = HSVColor.fromColor(color);
-      return HSInterColor.fromHSInter(
-          hsv.hue, hsv.saturation, hsv.value, kind, maxV);
+      return HSInterColor.fromHSInter(hsv.hue, hsv.saturation, hsv.value, kind, maxV);
     } else {
       final hsv = HSVColor.fromColor(color);
-      return HSInterColor.fromHSInter(
-          hsv.hue, hsv.saturation, hsv.value, kind, maxV);
+      return HSInterColor.fromHSInter(hsv.hue, hsv.saturation, hsv.value, kind, maxV);
     }
   }
 
@@ -65,15 +65,6 @@ class HSInterColor extends Equatable {
       maxV,
     );
   }
-
-  final HSInterType kind;
-  final double hue;
-  final double saturation;
-  final double lightness;
-
-  /// [maxValue] is 100.0 for HSLuv and 1.0 for HSV.
-  /// They use different scales, so this is necessary.
-  final double maxValue;
 
   /// output [saturation] in [0-100] interval.
   int outputSaturation() {
@@ -104,15 +95,13 @@ class HSInterColor extends Equatable {
   /// Returns a copy of this color with the [saturation] parameter replaced with
   /// the given value.
   HSInterColor withSaturation(double saturation) {
-    return HSInterColor.fromHSInter(
-        hue, math.min(saturation, maxValue), lightness, kind, maxValue);
+    return HSInterColor.fromHSInter(hue, math.min(saturation, maxValue), lightness, kind, maxValue);
   }
 
   /// Returns a copy of this color with the [lightness] parameter replaced with
   /// the given value.
   HSInterColor withLightness(double lightness) {
-    return HSInterColor.fromHSInter(
-        hue, saturation, math.min(lightness, maxValue), kind, maxValue);
+    return HSInterColor.fromHSInter(hue, saturation, math.min(lightness, maxValue), kind, maxValue);
   }
 
   /// Returns this color in RGB.

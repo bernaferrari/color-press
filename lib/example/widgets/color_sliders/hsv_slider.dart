@@ -1,20 +1,18 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'single_slider.dart';
 
-class HSVSlider extends StatefulWidget {
-  const HSVSlider({Key? key, required this.color, required this.onChanged})
-      : super(key: key);
-
-  final Function(double, double, double) onChanged;
-  final HSVColor color;
-
+class const HSVSlider({
+  super.key,
+  required final HSVColor color,
+  required final Function(double, double, double) onChanged,
+}) extends StatefulWidget {
   @override
   _HSVSliderState createState() => _HSVSliderState();
 }
 
-class _HSVSliderState extends State<HSVSlider> {
+class _HSVSliderState() extends State<HSVSlider> {
   double valueH = 0.0;
   double valueS = 0.0;
   double valueB = 0.0;
@@ -37,14 +35,8 @@ class _HSVSliderState extends State<HSVSlider> {
       HSVColor.fromAHSV(1, 300, vs, vb).toColor(),
       HSVColor.fromAHSV(1, 360, vs, vb).toColor(),
     ];
-    colorS = [
-      HSVColor.fromAHSV(1, vh, 0, vb).toColor(),
-      HSVColor.fromAHSV(1, vh, 1.0, vb).toColor(),
-    ];
-    colorB = [
-      HSVColor.fromAHSV(1, vh, vs, 0).toColor(),
-      HSVColor.fromAHSV(1, vh, vs, 1).toColor(),
-    ];
+    colorS = [HSVColor.fromAHSV(1, vh, 0, vb).toColor(), HSVColor.fromAHSV(1, vh, 1.0, vb).toColor()];
+    colorB = [HSVColor.fromAHSV(1, vh, vs, 0).toColor(), HSVColor.fromAHSV(1, vh, vs, 1).toColor()];
   }
 
   @override
@@ -59,30 +51,48 @@ class _HSVSliderState extends State<HSVSlider> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        SingleSlider("Hue", valueH / 360, "${valueH.round()}", colorH,
-            scale: 360, onChanged: (value) {
-          setState(() {
-            valueH = value * 360;
-            updateColorLists();
-            widget.onChanged(valueH, valueS, valueB);
-          });
-        }),
-        SingleSlider("Saturation", valueS, "${(valueS * 100).round()}", colorS,
-            scale: 100, onChanged: (value) {
-          setState(() {
-            valueS = value;
-            updateColorLists();
-            widget.onChanged(valueH, valueS, valueB);
-          });
-        }),
-        SingleSlider("Value", valueB, "${(valueB * 100).round()}", colorB,
-            scale: 100, onChanged: (value) {
-          setState(() {
-            valueB = value;
-            updateColorLists();
-            widget.onChanged(valueH, valueS, valueB);
-          });
-        }),
+        SingleSlider(
+          "Hue",
+          valueH / 360,
+          "${valueH.round()}",
+          colorH,
+          scale: 360,
+          onChanged: (value) {
+            setState(() {
+              valueH = value * 360;
+              updateColorLists();
+              widget.onChanged(valueH, valueS, valueB);
+            });
+          },
+        ),
+        SingleSlider(
+          "Saturation",
+          valueS,
+          "${(valueS * 100).round()}",
+          colorS,
+          scale: 100,
+          onChanged: (value) {
+            setState(() {
+              valueS = value;
+              updateColorLists();
+              widget.onChanged(valueH, valueS, valueB);
+            });
+          },
+        ),
+        SingleSlider(
+          "Value",
+          valueB,
+          "${(valueB * 100).round()}",
+          colorB,
+          scale: 100,
+          onChanged: (value) {
+            setState(() {
+              valueB = value;
+              updateColorLists();
+              widget.onChanged(valueH, valueS, valueB);
+            });
+          },
+        ),
       ],
     );
   }

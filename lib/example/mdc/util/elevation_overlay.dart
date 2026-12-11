@@ -13,9 +13,4 @@ final elevationEntries = [
 
 const List<int> elevationEntriesList = [0, 1, 2, 3, 4, 6, 8, 12, 16, 24];
 
-class ElevationOverlay2 {
-  ElevationOverlay2(this.elevation, this.overlay);
-
-  final int elevation;
-  final double overlay;
-}
+class ElevationOverlay2(final int elevation, final double overlay) {}

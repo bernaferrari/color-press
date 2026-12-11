@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hive/hive.dart';
@@ -24,7 +24,6 @@ Future<void> main() async {
     }
   }
   await openBox();
-  BlocOverrides.runZoned(() {}, blocObserver: SimpleBlocObserver());
   runApp(const BoxedApp());
 }
 
@@ -37,14 +36,12 @@ Future openBox() async {
   return await Hive.openBox<dynamic>("settings");
 }
 
-class BoxedApp extends StatefulWidget {
-  const BoxedApp({Key? key}) : super(key: key);
-
+class const BoxedApp({super.key}) extends StatefulWidget {
   @override
   _BoxedAppState createState() => _BoxedAppState();
 }
 
-class _BoxedAppState extends State<BoxedApp> {
+class _BoxedAppState() extends State<BoxedApp> {
   late ColorBlindnessCubit _colorBlindnessCubit;
   late ContrastRatioCubit _contrastRatioCubit;
   late ColorsCubit _colorsCubit;
@@ -56,10 +53,7 @@ class _BoxedAppState extends State<BoxedApp> {
     final int? shuffle = Hive.box<dynamic>("settings").get("shuffle");
 
     _colorBlindnessCubit = ColorBlindnessCubit();
-    _colorsCubit = ColorsCubit(
-      _colorBlindnessCubit,
-      ColorsCubit.initialState(getRandomPreference(shuffle)),
-    );
+    _colorsCubit = ColorsCubit(_colorBlindnessCubit, ColorsCubit.initialState(getRandomPreference(shuffle)));
     _contrastRatioCubit = ContrastRatioCubit(_colorsCubit);
   }
 
@@ -74,90 +68,70 @@ class _BoxedAppState extends State<BoxedApp> {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider<ColorsCubit>(
-          create: (context) => _colorsCubit,
-        ),
-        BlocProvider<ContrastRatioCubit>(
-          create: (context) => _contrastRatioCubit,
-        ),
-        BlocProvider<ColorBlindnessCubit>(
-          create: (context) => _colorBlindnessCubit,
-        )
+        BlocProvider<ColorsCubit>(create: (context) => _colorsCubit),
+        BlocProvider<ContrastRatioCubit>(create: (context) => _contrastRatioCubit),
+        BlocProvider<ColorBlindnessCubit>(create: (context) => _colorBlindnessCubit),
       ],
-      child: BlocBuilder<ColorsCubit, ColorsState>(builder: (_, state) {
-        if (state.rgbColors.isEmpty) {
-          return const SizedBox.shrink();
-        }
+      child: BlocBuilder<ColorsCubit, ColorsState>(
+        builder: (_, state) {
+          if (state.rgbColors.isEmpty) {
+            return const SizedBox.shrink();
+          }
 
-        final primary = state.rgbColorsWithBlindness[ColorType.Primary];
-        final secondary = state.rgbColorsWithBlindness[ColorType.Secondary];
-        final background = state.rgbColorsWithBlindness[ColorType.Background];
-        final surface = state.rgbColorsWithBlindness[ColorType.Surface];
+          final primary = state.rgbColorsWithBlindness[ColorType.Primary];
+          final secondary = state.rgbColorsWithBlindness[ColorType.Secondary];
+          final surface = state.rgbColorsWithBlindness[ColorType.Surface];
 
-        final isLightSurface =
-            state.hsluvColors[ColorType.Surface]!.lightness >=
-                kLightnessThreshold;
+          final isLightSurface = state.hsluvColors[ColorType.Surface]!.lightness >= kLightnessThreshold;
 
-        final onSurface = isLightSurface ? Colors.black : Colors.white;
+          final onSurface = isLightSurface ? Colors.black : Colors.white;
 
-        final onBackground =
-            state.hsluvColors[ColorType.Background]!.lightness >=
-                    kLightnessThreshold
-                ? Colors.black
-                : Colors.white;
+          final onPrimary = state.hsluvColors[ColorType.Primary]!.lightness >= kLightnessThreshold
+              ? Colors.black
+              : Colors.white;
 
-        final onPrimary = state.hsluvColors[ColorType.Primary]!.lightness >=
-                kLightnessThreshold
-            ? Colors.black
-            : Colors.white;
+          final colorScheme = isLightSurface
+              ? ColorScheme.light(
+                  primary: primary!,
+                  onPrimary: onPrimary,
+                  secondary: secondary!,
+                  surface: surface!,
+                  onSurface: onSurface,
+                )
+              : ColorScheme.dark(
+                  primary: primary!,
+                  onPrimary: onPrimary,
+                  secondary: secondary!,
+                  surface: surface!,
+                  onSurface: onSurface,
+                );
 
-        final colorScheme = isLightSurface
-            ? ColorScheme.light(
-                primary: primary!,
-                onPrimary: onPrimary,
-                secondary: secondary!,
-                background: background!,
-                onBackground: onBackground,
-                surface: surface!,
-                onSurface: onSurface,
-              )
-            : ColorScheme.dark(
-                primary: primary!,
-                onPrimary: onPrimary,
-                secondary: secondary!,
-                background: background!,
-                onBackground: onBackground,
-                surface: surface!,
-                onSurface: onSurface,
-              );
-
-        return Theme(
-          data: ThemeData.from(
-            colorScheme: colorScheme,
-            textTheme: TextTheme(
-              titleLarge: GoogleFonts.openSans(fontWeight: FontWeight.w700),
-              titleMedium: GoogleFonts.openSans(fontWeight: FontWeight.w700),
-              titleSmall: GoogleFonts.openSans(fontWeight: FontWeight.w400),
-              bodyMedium: GoogleFonts.lato(),
-              bodySmall: GoogleFonts.openSans(),
-            ),
-          ).copyWith(
-            cardTheme: CardTheme(
-              clipBehavior: Clip.antiAlias,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-                side: BorderSide(
-                  color: colorScheme.onSurface.withOpacity(0.30),
-                  width: 1,
+          return Theme(
+            data:
+                ThemeData.from(
+                  colorScheme: colorScheme,
+                  textTheme: TextTheme(
+                    titleLarge: GoogleFonts.openSans(fontWeight: FontWeight.w700),
+                    titleMedium: GoogleFonts.openSans(fontWeight: FontWeight.w700),
+                    titleSmall: GoogleFonts.openSans(fontWeight: FontWeight.w400),
+                    bodyMedium: GoogleFonts.lato(),
+                    bodySmall: GoogleFonts.openSans(),
+                  ),
+                ).copyWith(
+                  cardTheme: CardThemeData(
+                    clipBehavior: Clip.antiAlias,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      side: BorderSide(color: colorScheme.onSurface.withValues(alpha: 0.30), width: 1),
+                    ),
+                    elevation: 0,
+                    margin: EdgeInsets.zero,
+                  ),
                 ),
-              ),
-              elevation: 0,
-              margin: EdgeInsets.zero,
-            ),
-          ),
-          child: const ColorStudioApp(),
-        );
-      }),
+            child: const ColorStudioApp(),
+          );
+        },
+      ),
     );
   }
 }

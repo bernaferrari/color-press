@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hsluv/hsluvcolor.dart';
 
 import 'color_util.dart';
@@ -50,9 +50,9 @@ Color lighten(Color color, [int amount = 10]) {
 Color brighten(Color rgb, [int amount = 10]) {
   final int change = (255 * -(amount / 100)).round();
 
-  final r = max(0, min(255, rgb.red - change));
-  final g = max(0, min(255, rgb.green - change));
-  final b = max(0, min(255, rgb.blue - change));
+  final r = max(0, min(255, (rgb.r * 255).round() - change));
+  final g = max(0, min(255, (rgb.g * 255).round() - change));
+  final b = max(0, min(255, (rgb.b * 255).round() - change));
 
   return Color.fromARGB(255, r, g, b);
 }
@@ -92,11 +92,7 @@ Color complement(Color color) {
 List<Color> triad(Color color) {
   final HSLColor hsl = HSLColor.fromColor(color);
   final double hue = hsl.hue;
-  return [
-    color,
-    hsl.withHue((hue + 120) % 360).toColor(),
-    hsl.withHue((hue + 240) % 360).toColor(),
-  ];
+  return [color, hsl.withHue((hue + 120) % 360).toColor(), hsl.withHue((hue + 240) % 360).toColor()];
 }
 
 List<Color> tetrad(Color color) {
@@ -132,8 +128,7 @@ List<Color> hueVariations(Color color, [int n = 6]) {
 }
 
 // get variation in Hue.
-List<Color> hsluvHueToneVariation(Color color,
-    [int n = 6, double toneDiff = 0]) {
+List<Color> hsluvHueToneVariation(Color color, [int n = 6, double toneDiff = 0]) {
   // HSLColor and HSVColor will always have the same hue.
   final HSLuvColor hsluv = HSLuvColor.fromColor(color);
 
@@ -144,15 +139,11 @@ List<Color> hsluvHueToneVariation(Color color,
   // the color changes.
   return [
     for (; n > 0; n--)
-      hsluv
-          .withHue((div * n) % 360.0)
-          .withLightness(interval(hsluv.lightness + toneDiff, 5, 95))
-          .toColor()
+      hsluv.withHue((div * n) % 360.0).withLightness(interval(hsluv.lightness + toneDiff, 5, 95)).toColor(),
   ];
 }
 
-List<Color> tones(Color color,
-    [int n = 6, double step = 0.15, double start = 0.1]) {
+List<Color> tones(Color color, [int n = 6, double step = 0.15, double start = 0.1]) {
   final HSLColor hsl = HSLColor.fromColor(color);
   double sat = start;
   final List<Color> list = [];
@@ -169,8 +160,7 @@ List<Color> tones(Color color,
   return list;
 }
 
-List<Color> tonesHSV(Color color,
-    [int n = 6, double step = 0.15, double start = 0.1]) {
+List<Color> tonesHSV(Color color, [int n = 6, double step = 0.15, double start = 0.1]) {
   final HSVColor hsv = HSVColor.fromColor(color);
   double sat = start;
   final List<Color> list = [];
@@ -195,11 +185,11 @@ List<Color> alternative(Color color, [int n = 6, double step = 10]) {
   return [
     ...[
       for (int i = halfN; i > 0; i--) // farther -> closer
-        hsl.withHue((hsl.hue - step * i) % 360).toColor()
+        hsl.withHue((hsl.hue - step * i) % 360).toColor(),
     ],
     ...[
       for (int i = 1; i <= halfN; i++) // closer -> farther
-        hsl.withHue((hsl.hue + step * i) % 360).toColor()
+        hsl.withHue((hsl.hue + step * i) % 360).toColor(),
     ],
   ];
 }
@@ -218,26 +208,24 @@ List<Color> brightShade(Color color, [int n = 6, double step = 0.05]) {
     list.add(hsl.withLightness(lightness).toColor());
   }
 
-  list.sort((a, b) => a.value.compareTo(b.value));
+  list.sort((a, b) => a.toARGB32().compareTo(b.toARGB32()));
   return list;
 }
 
-List<Color> alphaBlendShades(Color fgColor, Color bgColor,
-    [int n = 6, double step = 0.1]) {
+List<Color> alphaBlendShades(Color fgColor, Color bgColor, [int n = 6, double step = 0.1]) {
   final List<Color> list = [];
   var stp = step;
 
   for (; n > 0; n--, stp += step) {
     if (stp > 1.0) stp = 1.0;
-    list.add(Color.alphaBlend(fgColor.withOpacity(stp), bgColor));
+    list.add(Color.alphaBlend(fgColor.withValues(alpha: stp), bgColor));
   }
 
-  list.sort((a, b) => a.value.compareTo(b.value));
+  list.sort((a, b) => a.toARGB32().compareTo(b.toARGB32()));
   return list;
 }
 
-List<Color> darkShade(Color color,
-    [int n = 6, double step = 0.05, double start = 0.0]) {
+List<Color> darkShade(Color color, [int n = 6, double step = 0.05, double start = 0.0]) {
   final HSLColor hsl = HSLColor.fromColor(color);
   double darkness = start;
   final List<Color> ret = [];
@@ -254,8 +242,7 @@ List<Color> darkShade(Color color,
   return ret;
 }
 
-List<Color> valueVariations(Color color,
-    [int n = 6, double step = 0.05, double start = 0.0]) {
+List<Color> valueVariations(Color color, [int n = 6, double step = 0.05, double start = 0.0]) {
   final HSVColor hsv = HSVColor.fromColor(color);
   double darkness = start;
   final List<Color> ret = [];
@@ -323,7 +310,7 @@ List<Color> monoColorSteps(Color color, [int results = 6, double step = 0.05]) {
     list.add(hsl.withLightness(tmpDarkness).toColor());
   }
 
-  list.sort((a, b) => a.value.compareTo(b.value));
+  list.sort((a, b) => a.toARGB32().compareTo(b.toARGB32()));
   return list;
 }
 
@@ -341,7 +328,7 @@ List<Color> monochromatic(Color color, [int results = 6]) {
     v = (v + modification) % 1;
   }
 
-  list.sort((a, b) => a.value.compareTo(b.value));
+  list.sort((a, b) => a.toARGB32().compareTo(b.toARGB32()));
   return list;
 }
 
@@ -355,10 +342,10 @@ Color mix(Color color1, Color color2, [int amount = 50]) {
   final p = amount / 100;
 
   return Color.fromARGB(
-    ((rgb2.alpha - rgb1.alpha) * p).round() + rgb1.alpha,
-    ((rgb2.red - rgb1.red) * p).round() + rgb1.red,
-    ((rgb2.green - rgb1.green) * p).round() + rgb1.green,
-    ((rgb2.blue - rgb1.blue) * p).round() + rgb1.blue,
+    (((rgb2.a * 255).round() - (rgb1.a * 255).round()) * p).round() + (rgb1.a * 255).round(),
+    (((rgb2.r * 255).round() - (rgb1.r * 255).round()) * p).round() + (rgb1.r * 255).round(),
+    (((rgb2.g * 255).round() - (rgb1.g * 255).round()) * p).round() + (rgb1.g * 255).round(),
+    (((rgb2.b * 255).round() - (rgb1.b * 255).round()) * p).round() + (rgb1.b * 255).round(),
   );
 }
 

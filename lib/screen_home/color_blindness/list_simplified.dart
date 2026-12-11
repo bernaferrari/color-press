@@ -1,5 +1,5 @@
 import 'package:color_blindness/color_blindness.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../blocs/blocs.dart';
@@ -7,16 +7,11 @@ import '../../example/screens/single_color_blindness.dart';
 import '../../util/constants.dart';
 import 'item_simplified.dart';
 
-class ColorBlindnessListSimplified extends StatelessWidget {
-  const ColorBlindnessListSimplified({
-    required this.contrastedList,
-    required this.locked,
-    Key? key,
-  }) : super(key: key);
-
-  final Map<ColorType, Color> contrastedList;
-  final Map<ColorType, bool> locked;
-
+class const ColorBlindnessListSimplified({
+  required final Map<ColorType, Color> contrastedList,
+  required final Map<ColorType, bool> locked,
+  super.key,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final mappedValues = <ColorType, List<ColorWithBlind>>{};
@@ -27,34 +22,36 @@ class ColorBlindnessListSimplified extends StatelessWidget {
     final List<ColorWithBlind>? primaryBlind = mappedValues[ColorType.Primary];
     final surfaceBlind = mappedValues[ColorType.Surface];
 
-    return BlocBuilder<ColorBlindnessCubit, int>(builder: (_, state) {
-      return Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: Wrap(
-          runSpacing: 8,
-          spacing: 8,
-          alignment: WrapAlignment.center,
-          children: <Widget>[
-            for (int i = 0; i < primaryBlind!.length; i++)
-              ColorBlindnessItemSimplified(
-                value: i,
-                groupValue: state,
-                backgroundColor: surfaceBlind![i].color,
-                colorWithBlindList: [
-                  for (var item in mappedValues.keys)
-                    if (item != ColorType.Surface) mappedValues[item]![i],
-                ],
-                primaryColor: primaryBlind[i].color,
-                onChanged: (selectedIndex) {
-                  context.read<ColorBlindnessCubit>().set(selectedIndex);
-                },
-                title: primaryBlind[i].name,
-                subtitle: primaryBlind[i].affects,
-              ),
-          ],
-        ),
-      );
-    });
+    return BlocBuilder<ColorBlindnessCubit, int>(
+      builder: (_, state) {
+        return Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: Wrap(
+            runSpacing: 8,
+            spacing: 8,
+            alignment: WrapAlignment.center,
+            children: <Widget>[
+              for (int i = 0; i < primaryBlind!.length; i++)
+                ColorBlindnessItemSimplified(
+                  value: i,
+                  groupValue: state,
+                  backgroundColor: surfaceBlind![i].color,
+                  colorWithBlindList: [
+                    for (var item in mappedValues.keys)
+                      if (item != ColorType.Surface) mappedValues[item]![i],
+                  ],
+                  primaryColor: primaryBlind[i].color,
+                  onChanged: (selectedIndex) {
+                    context.read<ColorBlindnessCubit>().set(selectedIndex);
+                  },
+                  title: primaryBlind[i].name,
+                  subtitle: primaryBlind[i].affects,
+                ),
+            ],
+          ),
+        );
+      },
+    );
   }
 
   /// sources:

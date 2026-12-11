@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hsluv/hsluvcolor.dart';
 
 import '../../util/calculate_contrast.dart';
@@ -11,9 +11,8 @@ import '../../util/constants.dart';
 import '../blocs.dart';
 import 'rgb_hsluv_tuple.dart';
 
-class MultipleContrastCompareCubit extends Cubit<MultipleColorCompareState> {
-  MultipleContrastCompareCubit(ColorsCubit colorsCubit)
-      : super(const MultipleColorCompareState()) {
+class MultipleContrastCompareCubit(ColorsCubit colorsCubit) extends Cubit<MultipleColorCompareState> {
+  this : super(const MultipleColorCompareState()) {
     set(
       rgbColors: colorsCubit.state.rgbColors,
       hsluvColors: colorsCubit.state.hsluvColors,
@@ -21,11 +20,7 @@ class MultipleContrastCompareCubit extends Cubit<MultipleColorCompareState> {
     );
 
     _mdcSubscription = colorsCubit.stream.listen((stateValue) async {
-      set(
-        rgbColors: stateValue.rgbColors,
-        hsluvColors: stateValue.hsluvColors,
-        locked: stateValue.locked,
-      );
+      set(rgbColors: stateValue.rgbColors, hsluvColors: stateValue.hsluvColors, locked: stateValue.locked);
     });
   }
 
@@ -38,12 +33,7 @@ class MultipleContrastCompareCubit extends Cubit<MultipleColorCompareState> {
   }
 
   void updateSelectedKey(ColorType selectedKey) {
-    set(
-      rgbColors: state.originalRgb,
-      hsluvColors: state.originalHsluv,
-      locked: state.locked,
-      selectedKey: selectedKey,
-    );
+    set(rgbColors: state.originalRgb, hsluvColors: state.originalHsluv, locked: state.locked, selectedKey: selectedKey);
   }
 
   void set({
@@ -71,8 +61,7 @@ class MultipleContrastCompareCubit extends Cubit<MultipleColorCompareState> {
 
         // if lightness becomes 0 or 100 the hue value might be lost
         // because app is always converting HSLuv to RGB and vice-versa.
-        final updatedLuv =
-            luv.withLightness(interval(luv.lightness + i, 5.0, 95.0));
+        final updatedLuv = luv.withLightness(interval(luv.lightness + i, 5.0, 95.0));
 
         colorsRange.add(
           RgbHSLuvTupleWithContrast(
@@ -104,25 +93,15 @@ class MultipleContrastCompareCubit extends Cubit<MultipleColorCompareState> {
   }
 }
 
-class MultipleColorCompareState extends Equatable {
-  const MultipleColorCompareState({
-    this.colorsCompared = const {},
-    this.originalRgb = const {},
-    this.originalHsluv = const {},
-    this.locked = const {},
-    this.selectedKey = ColorType.Primary,
-  });
-
-  final Map<ColorType, Color> originalRgb;
-  final Map<ColorType, HSLuvColor> originalHsluv;
-
-  final Map<ColorType /*!*/, ColorCompareContrast> colorsCompared;
-  final Map<ColorType, bool> locked;
-  final ColorType selectedKey;
-
+class const MultipleColorCompareState({
+  final Map<ColorType /*!*/, ColorCompareContrast> colorsCompared = const {},
+  final Map<ColorType, Color> originalRgb = const {},
+  final Map<ColorType, HSLuvColor> originalHsluv = const {},
+  final Map<ColorType, bool> locked = const {},
+  final ColorType selectedKey = ColorType.Primary,
+}) extends Equatable {
   @override
-  String toString() =>
-      'MultipleColorCompareState($colorsCompared, $selectedKey $locked)';
+  String toString() => 'MultipleColorCompareState($colorsCompared, $selectedKey $locked)';
 
   @override
   List<Object> get props => [colorsCompared, selectedKey, locked];

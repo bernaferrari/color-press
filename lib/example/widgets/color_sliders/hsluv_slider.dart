@@ -1,23 +1,21 @@
 import 'dart:math' as math;
 
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hsluv/hsluvcolor.dart';
 
 import 'single_slider.dart';
 
-class HSLuvSlider extends StatefulWidget {
-  const HSLuvSlider({Key? key, required this.color, required this.onChanged})
-      : super(key: key);
-
-  final Function(double, double, double) onChanged;
-  final HSLuvColor color;
-
+class const HSLuvSlider({
+  super.key,
+  required final HSLuvColor color,
+  required final Function(double, double, double) onChanged,
+}) extends StatefulWidget {
   @override
   _HSLuvSliderState createState() => _HSLuvSliderState();
 }
 
-class _HSLuvSliderState extends State<HSLuvSlider> {
+class _HSLuvSliderState() extends State<HSLuvSlider> {
   double valueH = 0.0;
   double valueS = 0.0;
   double valueL = 0.0;
@@ -40,10 +38,7 @@ class _HSLuvSliderState extends State<HSLuvSlider> {
       HSLuvColor.fromHSL(300, vs, vl).toColor(),
       HSLuvColor.fromHSL(360, vs, vl).toColor(),
     ];
-    colorS = [
-      HSLuvColor.fromHSL(vh, 0.0, vl).toColor(),
-      HSLuvColor.fromHSL(vh, 100.0, vl).toColor(),
-    ];
+    colorS = [HSLuvColor.fromHSL(vh, 0.0, vl).toColor(), HSLuvColor.fromHSL(vh, 100.0, vl).toColor()];
     colorL = [
       HSLuvColor.fromHSL(vh, vs, 0).toColor(),
       HSLuvColor.fromHSL(vh, vs, 50).toColor(),
@@ -67,30 +62,47 @@ class _HSLuvSliderState extends State<HSLuvSlider> {
         // its own nature. Keeping <= 359 should be unnoticeable.
         // The math.min will avoid 360 / 359 situations where value will be >= 1.0.
         SingleSlider(
-            "Hue", math.min(valueH / 359, 1.0), "${valueH.round()}", colorH,
-            scale: 360, onChanged: (value) {
-          setState(() {
-            valueH = value * 359;
-            updateColorLists();
-            widget.onChanged(valueH, valueS, valueL);
-          });
-        }),
-        SingleSlider("Saturation", valueS / 100, "${valueS.round()}", colorS,
-            scale: 100, onChanged: (value) {
-          setState(() {
-            valueS = value * 100;
-            updateColorLists();
-            widget.onChanged(valueH, valueS, valueL);
-          });
-        }),
-        SingleSlider("Lightness", valueL / 100, "${valueL.round()}", colorL,
-            scale: 100, onChanged: (value) {
-          setState(() {
-            valueL = value * 100;
-            updateColorLists();
-            widget.onChanged(valueH, valueS, valueL);
-          });
-        }),
+          "Hue",
+          math.min(valueH / 359, 1.0),
+          "${valueH.round()}",
+          colorH,
+          scale: 360,
+          onChanged: (value) {
+            setState(() {
+              valueH = value * 359;
+              updateColorLists();
+              widget.onChanged(valueH, valueS, valueL);
+            });
+          },
+        ),
+        SingleSlider(
+          "Saturation",
+          valueS / 100,
+          "${valueS.round()}",
+          colorS,
+          scale: 100,
+          onChanged: (value) {
+            setState(() {
+              valueS = value * 100;
+              updateColorLists();
+              widget.onChanged(valueH, valueS, valueL);
+            });
+          },
+        ),
+        SingleSlider(
+          "Lightness",
+          valueL / 100,
+          "${valueL.round()}",
+          colorL,
+          scale: 100,
+          onChanged: (value) {
+            setState(() {
+              valueL = value * 100;
+              updateColorLists();
+              widget.onChanged(valueH, valueS, valueL);
+            });
+          },
+        ),
       ],
     );
   }

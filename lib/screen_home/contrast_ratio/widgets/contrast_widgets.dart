@@ -1,31 +1,21 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'circle_percentage_widget.dart';
 
-class ContrastCircle extends StatelessWidget {
-  const ContrastCircle({
-    this.contrast = 0.5,
-    this.title = "",
-    this.subtitle = "",
-    this.animateOnInit = true,
-    this.circleColor,
-    this.contrastingColor,
-    this.sizeCondition,
-    Key? key,
-  }) : super(key: key);
-
-  final double contrast;
-  final String title;
-  final String subtitle;
-  final bool animateOnInit;
-  final Color? circleColor;
-  final Color? contrastingColor;
-  final bool? sizeCondition;
-
+class const ContrastCircle({
+  final double contrast = 0.5,
+  final String title = "",
+  final String subtitle = "",
+  final bool animateOnInit = true,
+  final Color? circleColor,
+  final Color? contrastingColor,
+  final bool? sizeCondition,
+  super.key,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // if contrast gets too low, it becomes too hard to read, therefore, better become white.
-//    final contrasting = (contrast > 2) ? contrastingColor : Theme.of(context).colorScheme.onSurface;
+    //    final contrasting = (contrast > 2) ? contrastingColor : Theme.of(context).colorScheme.onSurface;
 
     return CirclePercentageWidget(
       title: title,

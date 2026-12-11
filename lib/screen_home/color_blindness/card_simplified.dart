@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../blocs/color_blindness_cubit.dart';
@@ -6,16 +6,11 @@ import '../../util/constants.dart';
 import '../title_bar.dart';
 import 'list_simplified.dart';
 
-class ColorBlindnessCardSimplified extends StatelessWidget {
-  const ColorBlindnessCardSimplified(
-    this.rgbColors,
-    this.locked, {
-    Key? key,
-  }) : super(key: key);
-
-  final Map<ColorType, Color> rgbColors;
-  final Map<ColorType, bool> locked;
-
+class const ColorBlindnessCardSimplified(
+  final Map<ColorType, Color> rgbColors,
+  final Map<ColorType, bool> locked, {
+  super.key,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
@@ -28,20 +23,14 @@ class ColorBlindnessCardSimplified extends StatelessWidget {
             children: <Widget>[
               IconButton(
                 tooltip: "Previous",
-                icon: Icon(
-                  Icons.chevron_left,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
+                icon: Icon(Icons.chevron_left, color: Theme.of(context).colorScheme.primary),
                 onPressed: () {
                   context.read<ColorBlindnessCubit>().decrement();
                 },
               ),
               IconButton(
                 tooltip: "Next",
-                icon: Icon(
-                  Icons.chevron_right,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
+                icon: Icon(Icons.chevron_right, color: Theme.of(context).colorScheme.primary),
                 onPressed: () {
                   context.read<ColorBlindnessCubit>().increment();
                 },
@@ -52,12 +41,9 @@ class ColorBlindnessCardSimplified extends StatelessWidget {
             height: 1,
             margin: const EdgeInsets.only(top: 1),
             width: double.infinity,
-            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.20),
+            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.20),
           ),
-          ColorBlindnessListSimplified(
-            contrastedList: rgbColors,
-            locked: locked,
-          ),
+          ColorBlindnessListSimplified(contrastedList: rgbColors, locked: locked),
         ],
       ),
     );

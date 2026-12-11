@@ -1,21 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../util/color_util.dart';
 import '../../util/constants.dart';
 import 'widgets/horizontal_progress_bar.dart';
 
-class ContrastText extends StatelessWidget {
-  const ContrastText(
-    this.contrast, {
-    this.color,
-    this.withSizedBox = true,
-    Key? key,
-  }) : super(key: key);
-
-  final double contrast;
-  final bool withSizedBox;
-  final Color? color;
-
+class const ContrastText(final double contrast, {final Color? color, final bool withSizedBox = true, super.key})
+    extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final widget = RichText(
@@ -26,49 +16,29 @@ class ContrastText extends StatelessWidget {
         children: <TextSpan>[
           TextSpan(
             text: ':1',
-            style:
-                Theme.of(context).textTheme.titleMedium!.copyWith(color: color),
+            style: Theme.of(context).textTheme.titleMedium!.copyWith(color: color),
           ),
         ],
       ),
     );
 
     if (withSizedBox) {
-      return SizedBox(
-        width: 48,
-        child: FittedBox(child: widget),
-      );
+      return SizedBox(width: 48, child: FittedBox(child: widget));
     } else {
       return widget;
     }
   }
 }
 
-class HexCaption extends StatelessWidget {
-  const HexCaption(this.color, this.textColor, {super.key});
-
-  final Color color;
-  final Color textColor;
-
+class const HexCaption(final Color color, final Color textColor, {super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return Text(
-      color.toHexStr(),
-      style: Theme.of(context).textTheme.bodySmall!.copyWith(color: textColor),
-    );
+    return Text(color.toHexStr(), style: Theme.of(context).textTheme.bodySmall!.copyWith(color: textColor));
   }
 }
 
-class ContrastProgressBar extends StatelessWidget {
-  const ContrastProgressBar({
-    this.contrast = 0.5,
-    this.direction = Axis.horizontal,
-    Key? key,
-  }) : super(key: key);
-
-  final double contrast;
-  final Axis direction;
-
+class const ContrastProgressBar({final double contrast = 0.5, final Axis direction = Axis.horizontal, super.key})
+    extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bgColor = Theme.of(context).colorScheme.onSurface;
@@ -76,16 +46,14 @@ class ContrastProgressBar extends StatelessWidget {
     final progressBar = RectangularPercentageWidget(
       percent: getNormalised(contrast) / 100,
       size: 10,
-      backgroundColor: bgColor.withOpacity(0.15),
+      backgroundColor: bgColor.withValues(alpha: 0.15),
       borderWidth: 0,
       progressColor: getProgressColor(contrast),
       direction: direction,
       verticalDirection: VerticalDirection.up,
     );
 
-    return (direction == Axis.horizontal)
-        ? Expanded(child: progressBar)
-        : progressBar;
+    return (direction == Axis.horizontal) ? Expanded(child: progressBar) : progressBar;
   }
 
   Color getProgressColor(double contrast) {
@@ -113,12 +81,8 @@ class ContrastProgressBar extends StatelessWidget {
   }
 }
 
-class ColorCompareWidget extends StatelessWidget {
-  const ColorCompareWidget(this.firstData, this.secondData, {super.key});
-
-  final ColorSchemeData firstData;
-  final ColorSchemeData secondData;
-
+class const ColorCompareWidget(final ColorSchemeData firstData, final ColorSchemeData secondData, {super.key})
+    extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
@@ -131,18 +95,14 @@ class ColorCompareWidget extends StatelessWidget {
             color: firstData.color,
             // we want primary color border on surface but not the opposite
             // this will give the outline effect.
-            border: (secondData.name != kSurface)
-                ? Border.all(color: secondData.color)
-                : const Border(),
+            border: (secondData.name != kSurface) ? Border.all(color: secondData.color) : const Border(),
             borderRadius: const BorderRadius.all(Radius.circular(16)),
           ),
           child: Center(
             child: Text(
               secondData.name[0],
-              style: Theme.of(context).textTheme.headlineSmall!.copyWith(
-                    fontWeight: FontWeight.w500,
-                    color: secondData.color,
-                  ),
+              style: Theme.of(context).textTheme.headlineSmall!
+                  .copyWith(fontWeight: FontWeight.w500, color: secondData.color),
             ),
           ),
         ),
@@ -150,16 +110,10 @@ class ColorCompareWidget extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text(
-                firstData.color.toHexStr(),
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
+              Text(firstData.color.toHexStr(), style: Theme.of(context).textTheme.bodySmall),
               Text(
                 firstData.name,
-                style: Theme.of(context)
-                    .textTheme
-                    .titleLarge!
-                    .copyWith(fontSize: 18),
+                style: Theme.of(context).textTheme.titleLarge!.copyWith(fontSize: 18),
                 overflow: TextOverflow.ellipsis,
               ),
             ],
@@ -170,9 +124,4 @@ class ColorCompareWidget extends StatelessWidget {
   }
 }
 
-class ColorSchemeData {
-  ColorSchemeData(this.name, this.color);
-
-  final String name;
-  final Color color;
-}
+class ColorSchemeData(final String name, final Color color) {}

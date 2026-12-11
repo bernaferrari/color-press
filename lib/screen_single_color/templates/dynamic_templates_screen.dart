@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../blocs/blocs.dart';
 import '../../shared_widgets/color_search_button.dart';
@@ -6,22 +6,13 @@ import '../../util/constants.dart';
 import '../../util/shuffle_color.dart';
 import 'templates_themes.dart';
 
-class DynamicTemplatesScreen extends StatelessWidget {
-  const DynamicTemplatesScreen({
-    super.key,
-    required this.backgroundColor,
-    required this.state,
-  });
-
-  final Color backgroundColor;
-  final ColorsState state;
-
+class const DynamicTemplatesScreen({super.key, required final Color backgroundColor, required final ColorsState state})
+    extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text("Dynamic Templates",
-            style: Theme.of(context).textTheme.titleLarge),
+        title: Text("Dynamic Templates", style: Theme.of(context).textTheme.titleLarge),
         elevation: 0,
         centerTitle: false,
         actions: <Widget>[
@@ -43,33 +34,21 @@ class DynamicTemplatesScreen extends StatelessWidget {
                 crossAxisSpacing: 8,
                 mainAxisSpacing: 8,
               ),
-              delegate: SliverChildBuilderDelegate(
-                (_, index) {
-                  final colors = getRandomDarkFrom(
-                      state.selected, state.hsluvColors[state.selected]!);
+              delegate: SliverChildBuilderDelegate((_, index) {
+                final colors = getRandomDarkFrom(state.selected, state.hsluvColors[state.selected]!);
 
-                  final struct = TemplateStruct(
-                    title: "1",
-                    colors: [
-                      colors[ColorType.Surface]!,
-                      colors[ColorType.Background]!,
-                      colors[ColorType.Secondary]!,
-                    ],
-                    contrastingColors: [
-                      Colors.black,
-                      Colors.white,
-                      Colors.white
-                    ],
-                  );
-                  return const Text("");
-                  // return DynamicTemplatePreview(
-                  //   struct.title,
-                  //   struct.colors,
-                  //   struct.contrastingColors,
-                  // );
-                },
-                childCount: templateThemes.length,
-              ),
+                final struct = TemplateStruct(
+                  title: "1",
+                  colors: [colors[ColorType.Surface]!, colors[ColorType.Background]!, colors[ColorType.Secondary]!],
+                  contrastingColors: [Colors.black, Colors.white, Colors.white],
+                );
+                return const Text("");
+                // return DynamicTemplatePreview(
+                //   struct.title,
+                //   struct.colors,
+                //   struct.contrastingColors,
+                // );
+              }, childCount: templateThemes.length),
             ),
           ),
         ],

@@ -1,20 +1,15 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../shared_widgets/color_search_button.dart';
 import 'templates_item.dart';
 import 'templates_themes.dart';
 
-class TemplatesScreen extends StatelessWidget {
-  const TemplatesScreen({super.key, required this.backgroundColor});
-
-  final Color backgroundColor;
-
+class const TemplatesScreen({super.key, required final Color backgroundColor}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text("Pre-Defined Templates",
-            style: Theme.of(context).textTheme.titleLarge),
+        title: Text("Pre-Defined Templates", style: Theme.of(context).textTheme.titleLarge),
         elevation: 0,
         centerTitle: false,
         actions: <Widget>[
@@ -36,16 +31,13 @@ class TemplatesScreen extends StatelessWidget {
                 crossAxisSpacing: 8,
                 mainAxisSpacing: 8,
               ),
-              delegate: SliverChildBuilderDelegate(
-                (_, index) {
-                  return TemplatePreview(
-                    templateThemes[index].title,
-                    templateThemes[index].colors,
-                    templateThemes[index].contrastingColors,
-                  );
-                },
-                childCount: templateThemes.length,
-              ),
+              delegate: SliverChildBuilderDelegate((_, index) {
+                return TemplatePreview(
+                  templateThemes[index].title,
+                  templateThemes[index].colors,
+                  templateThemes[index].contrastingColors,
+                );
+              }, childCount: templateThemes.length),
             ),
           ),
         ],

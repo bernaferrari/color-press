@@ -1,31 +1,20 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../example/screens/single_color_blindness.dart';
 
-class ColorBlindnessItemSimplified extends StatelessWidget {
-  const ColorBlindnessItemSimplified({
-    Key? key,
-    required this.value,
-    required this.groupValue,
-    required this.title,
-    required this.subtitle,
-    required this.backgroundColor,
-    required this.primaryColor,
-    required this.colorWithBlindList,
-    required this.onChanged,
-  }) : super(key: key);
-
-  final int value;
-  final int groupValue;
-  final String title;
-  final String subtitle;
-  final Color backgroundColor;
-  final Color primaryColor;
-  final List<ColorWithBlind> colorWithBlindList;
-  final ValueChanged<int> onChanged;
-
+class const ColorBlindnessItemSimplified({
+  super.key,
+  required final int value,
+  required final int groupValue,
+  required final String title,
+  required final String subtitle,
+  required final Color backgroundColor,
+  required final Color primaryColor,
+  required final List<ColorWithBlind> colorWithBlindList,
+  required final ValueChanged<int> onChanged,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return OutlinedButton(
@@ -54,10 +43,7 @@ class ColorBlindnessItemSimplified extends StatelessWidget {
                       borderRadius: BorderRadius.circular(6),
                       border: Border.all(
                         width: 1,
-                        color: Theme.of(context)
-                            .colorScheme
-                            .onSurface
-                            .withOpacity(0.20),
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.20),
                       ),
                     ),
                   ),

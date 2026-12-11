@@ -6,12 +6,7 @@ import 'package:hsluv/hsluvcolor.dart';
 import 'calculate_contrast.dart';
 import 'constants.dart';
 
-class _ColorContrast {
-  const _ColorContrast(this.color, this.contrast);
-
-  final Color color;
-  final double contrast;
-}
+class const _ColorContrast(final Color color, final double contrast) {}
 
 extension on String {
   Color hexToColor() => Color(int.parse("0xFF$this"));
@@ -23,14 +18,12 @@ Color shuffleColor(Color currentColor) {
     return _ColorContrast(color, calculateContrast(color, currentColor));
   }).toList();
 
-  final count =
-      contrasts.fold(0, (int t, e) => t + ((e.contrast > 3.0) ? 1 : 0));
+  final count = contrasts.fold(0, (int t, e) => t + ((e.contrast > 3.0) ? 1 : 0));
   if (count < 5) {
     contrasts.shuffle();
     return contrasts.first.color;
   } else {
-    final restrictedList = contrasts.where((c) => c.contrast > 3.0).toList()
-      ..shuffle();
+    final restrictedList = contrasts.where((c) => c.contrast > 3.0).toList()..shuffle();
     return restrictedList.first.color;
   }
 }
@@ -88,10 +81,7 @@ Map<ColorType, Color> getRandomMaterialDark() {
   };
 }
 
-Map<ColorType, Color> getRandomDarkFrom(
-  ColorType type,
-  HSLuvColor currentColor,
-) {
+Map<ColorType, Color> getRandomDarkFrom(ColorType type, HSLuvColor currentColor) {
   final rng = Random();
 
   int primaryHue;
@@ -193,21 +183,10 @@ Map<ColorType, Color> getRandomMoleTheme() {
   final primaryHue = rng.nextInt(360);
 
   return {
-    ColorType.Primary:
-        HSLuvColor.fromHSL(primaryHue.toDouble(), 0, 100).toColor(),
-    ColorType.Secondary: HSLuvColor.fromHSL(
-            ((primaryHue + 90 + rng.nextInt(90)) % 360).toDouble(), 0, 100)
-        .toColor(),
-    ColorType.Background: HSLuvColor.fromHSL(
-      backgroundHue,
-      backgroundSat,
-      backgroundLightness.toDouble(),
-    ).toColor(),
-    ColorType.Surface: HSLuvColor.fromHSL(
-      backgroundHue,
-      backgroundSat,
-      backgroundLightness + 5.0,
-    ).toColor(),
+    ColorType.Primary: HSLuvColor.fromHSL(primaryHue.toDouble(), 0, 100).toColor(),
+    ColorType.Secondary: HSLuvColor.fromHSL(((primaryHue + 90 + rng.nextInt(90)) % 360).toDouble(), 0, 100).toColor(),
+    ColorType.Background: HSLuvColor.fromHSL(backgroundHue, backgroundSat, backgroundLightness.toDouble()).toColor(),
+    ColorType.Surface: HSLuvColor.fromHSL(backgroundHue, backgroundSat, backgroundLightness + 5.0).toColor(),
   };
 }
 
@@ -227,30 +206,10 @@ Map<ColorType, Color> getRandomPreference(int? prefs) {
   } else if (prefs == 3) {
     final rng = Random();
     return {
-      ColorType.Primary: Color.fromARGB(
-        255,
-        rng.nextInt(256),
-        rng.nextInt(256),
-        rng.nextInt(256),
-      ),
-      ColorType.Secondary: Color.fromARGB(
-        255,
-        rng.nextInt(256),
-        rng.nextInt(256),
-        rng.nextInt(256),
-      ),
-      ColorType.Background: Color.fromARGB(
-        255,
-        rng.nextInt(256),
-        rng.nextInt(256),
-        rng.nextInt(256),
-      ),
-      ColorType.Surface: Color.fromARGB(
-        255,
-        rng.nextInt(256),
-        rng.nextInt(256),
-        rng.nextInt(256),
-      ),
+      ColorType.Primary: Color.fromARGB(255, rng.nextInt(256), rng.nextInt(256), rng.nextInt(256)),
+      ColorType.Secondary: Color.fromARGB(255, rng.nextInt(256), rng.nextInt(256), rng.nextInt(256)),
+      ColorType.Background: Color.fromARGB(255, rng.nextInt(256), rng.nextInt(256), rng.nextInt(256)),
+      ColorType.Surface: Color.fromARGB(255, rng.nextInt(256), rng.nextInt(256), rng.nextInt(256)),
     };
   }
 
@@ -361,7 +320,7 @@ const List<String> colorClaim = [
   "96D0FF",
   "3C225F",
   "FF6B61",
-  "EEB200"
+  "EEB200",
 ];
 
 // https://github.com/andrewfiorillo/sketch-palettes

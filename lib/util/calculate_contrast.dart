@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 double calculateContrast(Color color1, Color color2) {
   final double colorFirstLum = color1.computeLuminance();

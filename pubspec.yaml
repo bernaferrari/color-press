@@ -15,40 +15,37 @@ publish_to: none
 version: 1.0.4
 
 environment:
-  sdk: ">=2.19.0 <3.0.0"
+  sdk: ">=3.14.0-0 <4.0.0"
 
 dependencies:
-  animations: ^2.0.7
-  bloc: ^8.1.1
-  color_blindness: ^0.1.2
-  equatable: ^2.0.5
+  animations: ^3.0.0
+  bloc: ^9.2.3
+  color_blindness: ^0.3.1
+  cupertino_ui: ^1.1.8
+  equatable: ^3.0.0
   flutter:
     sdk: flutter
-  flutter_bloc: ^8.1.2
-  flutter_feather_icons: ^2.0.0+1
-  google_fonts: ^4.0.3
+  flutter_bloc: ^9.1.3
+  google_fonts: ^9.0.0
   hive: ^2.2.3
   hive_flutter: ^1.1.0
-  hsluv: ^1.1.3
+  hsluv: ^1.3.0
   infinite_listview: ^1.1.0
-  path_provider: ^2.0.13
-  replay_bloc: ^0.2.3
-  rxdart: ^0.27.7
-  shared_preferences: ^2.0.18
-  url_launcher: ^6.1.10
-  window_size:
-    git:
-      url: https://github.com/google/flutter-desktop-embedding.git
-      path: plugins/window_size
-      ref: 6c66ad23ee79749f30a8eece542cf54eaf157ed8
+  material_ui: ^1.13.0
+  path_provider: ^2.1.6
+  replay_bloc: ^0.3.2
+  rxdart: ^0.28.0
+  shared_preferences: ^2.5.6
+  url_launcher: ^6.3.3
+  window_size: ^0.2.0
 
 dev_dependencies:
-  flutter_lints: ^2.0.1
+  flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
 
 flutter:
   uses-material-design: true
 
-assets:
-  - google_fonts/
+  assets:
+    - google_fonts/

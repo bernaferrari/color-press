@@ -5,23 +5,14 @@ import 'package:hsluv/hsluvcolor.dart';
 
 import '../../util/calculate_contrast.dart';
 
-class RgbHSLuvTuple {
-  RgbHSLuvTuple(this.rgbColor, this.hsluvColor);
+class RgbHSLuvTuple(final Color rgbColor, final HSLuvColor hsluvColor) {}
 
-  final Color rgbColor;
-  final HSLuvColor hsluvColor;
-}
-
-class RgbHSLuvTupleWithContrast extends Equatable {
-  RgbHSLuvTupleWithContrast({
-    required this.rgbColor,
-    required this.hsluvColor,
-    required Color againstColor,
-  }) : contrast = calculateContrast(rgbColor, againstColor);
-
-  final Color rgbColor;
-  final HSLuvColor hsluvColor;
-  final double contrast;
+class const RgbHSLuvTupleWithContrast({
+  required final Color rgbColor,
+  required final HSLuvColor hsluvColor,
+  required final Color againstColor,
+}) extends Equatable {
+  double get contrast => calculateContrast(rgbColor, againstColor);
 
   @override
   List<Object?> get props => [rgbColor, hsluvColor, contrast];

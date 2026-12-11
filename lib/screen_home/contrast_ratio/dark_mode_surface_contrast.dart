@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../blocs/blocs.dart';
 import '../../blocs/contrast_ratio_cubit.dart';
@@ -6,11 +6,7 @@ import '../../contrast_util.dart';
 import '../../example/mdc/contrast_compare.dart';
 import '../../example/mdc/util/elevation_overlay.dart';
 
-class DarkModeSurfaceContrast extends StatelessWidget {
-  const DarkModeSurfaceContrast(this.elevationValues, {super.key});
-
-  final List<ColorContrast> elevationValues;
-
+class const DarkModeSurfaceContrast(final List<ColorContrast> elevationValues, {super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
@@ -26,17 +22,13 @@ class DarkModeSurfaceContrast extends StatelessWidget {
               children: <Widget>[
                 Text("0pt", style: Theme.of(context).textTheme.labelSmall),
                 ContrastText(elevationValues[0].contrast, withSizedBox: true),
-                Text(
-                  getContrastLetters(elevationValues[0].contrast),
-                  style: Theme.of(context).textTheme.labelSmall,
-                ),
+                Text(getContrastLetters(elevationValues[0].contrast), style: Theme.of(context).textTheme.labelSmall),
               ],
             ),
             const SizedBox(width: 8),
             Row(
               children: <Widget>[
-                for (int i = 0; i < elevationEntriesList.length; i++)
-                  _VerticalBarWithText(elevationValues[i], i),
+                for (int i = 0; i < elevationEntriesList.length; i++) _VerticalBarWithText(elevationValues[i], i),
               ],
             ),
             const SizedBox(width: 8),
@@ -44,14 +36,9 @@ class DarkModeSurfaceContrast extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
                 Text("24pt", style: Theme.of(context).textTheme.labelSmall),
-                ContrastText(
-                  elevationValues[elevationEntriesList.length - 1].contrast,
-                  withSizedBox: true,
-                ),
+                ContrastText(elevationValues[elevationEntriesList.length - 1].contrast, withSizedBox: true),
                 Text(
-                  getContrastLetters(
-                    elevationValues[elevationEntriesList.length - 1].contrast,
-                  ),
+                  getContrastLetters(elevationValues[elevationEntriesList.length - 1].contrast),
                   style: Theme.of(context).textTheme.labelSmall,
                 ),
               ],
@@ -64,17 +51,11 @@ class DarkModeSurfaceContrast extends StatelessWidget {
   }
 }
 
-class _VerticalBarWithText extends StatelessWidget {
-  const _VerticalBarWithText(this.colorContrast, this.i);
-
-  final ColorContrast colorContrast;
-  final int i;
-
+class const _VerticalBarWithText(final ColorContrast colorContrast, final int i) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Tooltip(
-      message:
-          "[${elevationEntries[i].elevation}] ${colorContrast.contrast.toStringAsPrecision(3)}:1",
+      message: "[${elevationEntries[i].elevation}] ${colorContrast.contrast.toStringAsPrecision(3)}:1",
       child: Column(
         children: <Widget>[
           Expanded(
@@ -82,10 +63,7 @@ class _VerticalBarWithText extends StatelessWidget {
               padding: const EdgeInsets.all(4.0),
               child: SizedBox(
                 width: 12,
-                child: ContrastProgressBar(
-                  contrast: colorContrast.contrast,
-                  direction: Axis.vertical,
-                ),
+                child: ContrastProgressBar(contrast: colorContrast.contrast, direction: Axis.vertical),
               ),
             ),
           ),
@@ -95,9 +73,7 @@ class _VerticalBarWithText extends StatelessWidget {
             child: Text(
               elevationEntries[i].elevation.toString(),
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodySmall!.copyWith(
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
+              style: Theme.of(context).textTheme.bodySmall!.copyWith(color: Theme.of(context).colorScheme.primary),
             ),
           ),
         ],

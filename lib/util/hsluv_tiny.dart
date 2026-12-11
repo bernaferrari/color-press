@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hsluv/hsluvcolor.dart';
 
 List<Color> hsluvAlternatives(Color color, [int n = 6]) {
@@ -11,66 +11,43 @@ List<Color> hsluvAlternatives(Color color, [int n = 6]) {
   return [for (int i = 0; i < n; i++) luv.withHue((div * i) % 360.0).toColor()];
 }
 
-List<Color> hsluvTones(
-  Color color,
-  int size, [
-  double start = 5.0,
-  double stop = 100.0,
-]) {
+List<Color> hsluvTones(Color color, int size, [double start = 5.0, double stop = 100.0]) {
   final HSLuvColor hsluv = HSLuvColor.fromColor(color);
   final step = (stop - start) / (size - 1);
 
   return [
     // this is the only way I found to make it work, from e.g. 95 to 5, inclusive.
-    for (int n = size - 1; n >= 0; n -= 1)
-      hsluv.withSaturation(n * step + start).toColor()
+    for (int n = size - 1; n >= 0; n -= 1) hsluv.withSaturation(n * step + start).toColor(),
   ];
 }
 
-List<Color> hsluvLightness(
-  Color color,
-  int size, [
-  double start = 5.0,
-  double stop = 95.0,
-]) {
+List<Color> hsluvLightness(Color color, int size, [double start = 5.0, double stop = 95.0]) {
   final HSLuvColor hsluv = HSLuvColor.fromColor(color);
   final step = (stop - start) / (size - 1);
 
   return [
     // (n = size; n > 0) won't work because n * step will be wrong. Unless you
     // you use (n-1) * step, but then it is an extra calculation per operation.
-    for (int n = size - 1; n >= 0; n -= 1)
-      hsluv.withLightness(n * step + start).toColor()
+    for (int n = size - 1; n >= 0; n -= 1) hsluv.withLightness(n * step + start).toColor(),
   ];
 }
 
-List<HSLuvColor> hsluvTones2(
-  HSLuvColor hsluv,
-  int size, [
-  double start = 5.0,
-  double stop = 100.0,
-]) {
+List<HSLuvColor> hsluvTones2(HSLuvColor hsluv, int size, [double start = 5.0, double stop = 100.0]) {
   final step = (stop - start) / (size - 1);
 
   return [
     // this is the only way I found to make it work, from e.g. 95 to 5, inclusive.
-    for (int n = size - 1; n >= 0; n -= 1)
-      hsluv.withSaturation(n * step + start)
+    for (int n = size - 1; n >= 0; n -= 1) hsluv.withSaturation(n * step + start),
   ];
 }
 
-List<HSLuvColor> hsluvLightness2(
-  HSLuvColor hsluv,
-  int size, [
-  double start = 5.0,
-  double stop = 95.0,
-]) {
+List<HSLuvColor> hsluvLightness2(HSLuvColor hsluv, int size, [double start = 5.0, double stop = 95.0]) {
   final step = (stop - start) / (size - 1);
 
   return [
     // (n = size; n > 0) won't work because n * step will be wrong. Unless you
     // you use (n-1) * step, but then it is an extra calculation per operation.
-    for (int n = size - 1; n >= 0; n -= 1) hsluv.withLightness(n * step + start)
+    for (int n = size - 1; n >= 0; n -= 1) hsluv.withLightness(n * step + start),
   ];
 }
 

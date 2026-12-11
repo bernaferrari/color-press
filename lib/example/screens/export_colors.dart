@@ -1,7 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_feather_icons/flutter_feather_icons.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../blocs/blocs.dart';
@@ -9,122 +8,105 @@ import '../../util/color_util.dart';
 import '../../util/constants.dart';
 import '../../util/widget_space.dart';
 
-class ExportColorsScreen extends StatelessWidget {
-  const ExportColorsScreen({Key? key}) : super(key: key);
-
+class const ExportColorsScreen({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ColorsCubit, ColorsState>(builder: (_, state) {
-      final primary = state.rgbColorsWithBlindness[ColorType.Primary]!;
-      final background = state.rgbColorsWithBlindness[ColorType.Background]!;
-      final surface = state.rgbColorsWithBlindness[ColorType.Surface]!;
+    return BlocBuilder<ColorsCubit, ColorsState>(
+      builder: (_, state) {
+        final primary = state.rgbColorsWithBlindness[ColorType.Primary]!;
+        final background = state.rgbColorsWithBlindness[ColorType.Background]!;
+        final surface = state.rgbColorsWithBlindness[ColorType.Surface]!;
 
-      final onPrimary =
-          state.hsluvColors[ColorType.Primary]!.lightness >= kLightnessThreshold
-              ? Colors.black
-              : Colors.white;
+        final onPrimary = state.hsluvColors[ColorType.Primary]!.lightness >= kLightnessThreshold
+            ? Colors.black
+            : Colors.white;
 
-      final onSurface =
-          state.hsluvColors[ColorType.Surface]!.lightness >= kLightnessThreshold
-              ? Colors.black
-              : Colors.white;
+        final onSurface = state.hsluvColors[ColorType.Surface]!.lightness >= kLightnessThreshold
+            ? Colors.black
+            : Colors.white;
 
-      final onBackground = state.hsluvColors[ColorType.Background]!.lightness >=
-              kLightnessThreshold
-          ? Colors.black
-          : Colors.white;
+        final onBackground = state.hsluvColors[ColorType.Background]!.lightness >= kLightnessThreshold
+            ? Colors.black
+            : Colors.white;
 
-      return Scaffold(
-        appBar: AppBar(
-          title: const Text("Export Colors"),
-        ),
-        backgroundColor: background,
-        body: SingleChildScrollView(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 818),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: spaceColumn(
-                  24,
-                  [
+        return Scaffold(
+          appBar: AppBar(title: const Text("Export Colors")),
+          backgroundColor: background,
+          body: SingleChildScrollView(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 818),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: spaceColumn(24, [
                     const SizedBox(),
-                    _CardTitle(primary, background, surface, onPrimary,
-                        onBackground, onSurface, "Flutter"),
-                    _CardTitle(primary, background, surface, onPrimary,
-                        onBackground, onSurface, "Android (colors.xml)"),
-                    _CardTitle(primary, background, surface, onPrimary,
-                        onBackground, onSurface, "Android (styles.xml)"),
-                    _CardTitle(primary, background, surface, onPrimary,
-                        onBackground, onSurface, "iOS (Swift)"),
-                    _CardTitle(primary, background, surface, onPrimary,
-                        onBackground, onSurface, "iOS (Objective C)"),
-                    _CardTitle(primary, background, surface, onPrimary,
-                        onBackground, onSurface, "Hex List"),
-                  ],
+                    _CardTitle(primary, background, surface, onPrimary, onBackground, onSurface, "Flutter"),
+                    _CardTitle(
+                      primary,
+                      background,
+                      surface,
+                      onPrimary,
+                      onBackground,
+                      onSurface,
+                      "Android (colors.xml)",
+                    ),
+                    _CardTitle(
+                      primary,
+                      background,
+                      surface,
+                      onPrimary,
+                      onBackground,
+                      onSurface,
+                      "Android (styles.xml)",
+                    ),
+                    _CardTitle(primary, background, surface, onPrimary, onBackground, onSurface, "iOS (Swift)"),
+                    _CardTitle(primary, background, surface, onPrimary, onBackground, onSurface, "iOS (Objective C)"),
+                    _CardTitle(primary, background, surface, onPrimary, onBackground, onSurface, "Hex List"),
+                  ]),
                 ),
               ),
             ),
           ),
-        ),
-      );
-    });
+        );
+      },
+    );
   }
 }
 
-class _CardTitle extends StatelessWidget {
-  const _CardTitle(this.primary, this.background, this.surface, this.onPrimary,
-      this.onSurface, this.onBackground, this.kind);
-
-  final Color primary;
-  final Color background;
-  final Color surface;
-  final Color onPrimary;
-  final Color onSurface;
-  final Color onBackground;
-  final String kind;
-
+class const _CardTitle(
+  final Color primary,
+  final Color background,
+  final Color surface,
+  final Color onPrimary,
+  final Color onSurface,
+  final Color onBackground,
+  final String kind,
+) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
         Text(
           kind,
-          style: GoogleFonts.firaSans(
-            textStyle: Theme.of(context)
-                .textTheme
-                .titleLarge!
-                .copyWith(color: onBackground),
-          ),
+          style: GoogleFonts.firaSans(textStyle: Theme.of(context).textTheme.titleLarge!.copyWith(color: onBackground)),
         ),
-        _ExportRow(primary, background, surface, onPrimary, onBackground,
-            onSurface, kind),
+        _ExportRow(primary, background, surface, onPrimary, onBackground, onSurface, kind),
       ],
     );
   }
 }
 
-class _ExportRow extends StatelessWidget {
-  const _ExportRow(
-    this.primary,
-    this.background,
-    this.surface,
-    this.onPrimary,
-    this.onBackground,
-    this.onSurface,
-    this.kind,
-  );
-
-  final Color primary;
-  final Color background;
-  final Color surface;
-  final Color onPrimary;
-  final Color onSurface;
-  final Color onBackground;
-  final String kind;
-
+class const _ExportRow(
+  final Color primary,
+  final Color background,
+  final Color surface,
+  final Color onPrimary,
+  final Color onBackground,
+  final Color onSurface,
+  final String kind,
+) extends StatelessWidget {
   String generateUIColor(Color color) {
-    return """UIColor(red: ${color.red} / 255.0, green: ${color.green} / 255.0, blue: ${color.blue} / 255.0, alpha: 1.0)""";
+    return """UIColor(red: ${(color.r * 255).round()} / 255.0, green: ${(color.g * 255).round()} / 255.0, blue: ${(color.b * 255).round()} / 255.0, alpha: 1.0)""";
   }
 
   String retrieveString() {
@@ -224,10 +206,7 @@ colorScheme.onSurfaceColor = ColorFromRGB(0x${onSurface.toStr()});
               width: double.infinity,
               child: SelectableText(
                 retrievedText,
-                style: GoogleFonts.firaSans(
-                  fontSize: 14,
-                  textStyle: TextStyle(color: onSurface),
-                ),
+                style: GoogleFonts.firaSans(fontSize: 14, textStyle: TextStyle(color: onSurface)),
               ),
             ),
             const SizedBox(height: 16),
@@ -236,12 +215,10 @@ colorScheme.onSurfaceColor = ColorFromRGB(0x${onSurface.toStr()});
                 Expanded(
                   child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                     ),
                     label: const Text("Copy"),
-                    icon: const Icon(FeatherIcons.copy, size: 16),
+                    icon: const Icon(Icons.content_copy_rounded, size: 16),
                     onPressed: () {
                       Clipboard.setData(ClipboardData(text: retrievedText));
 
@@ -250,21 +227,20 @@ colorScheme.onSurfaceColor = ColorFromRGB(0x${onSurface.toStr()});
                         content: Text('$kind copied!'),
                         duration: const Duration(milliseconds: 1000),
                       );
-                      ScaffoldMessenger.maybeOf(context)!
-                          .showSnackBar(snackBar);
+                      ScaffoldMessenger.maybeOf(context)!.showSnackBar(snackBar);
                     },
                   ),
                 ),
-//                SizedBox(width: 16),
-//                Expanded(
-//                  child: RaisedButton.icon(
-//                    label: Text("Share"),
-//                    icon: Icon(FeatherIcons.share2, size: 16),
-//                    color: primary,
-//                    textColor: onPrimary,
-//                    onPressed: () {},
-//                  ),
-//                ),
+                //                SizedBox(width: 16),
+                //                Expanded(
+                //                  child: RaisedButton.icon(
+                //                    label: Text("Share"),
+                //                    icon: Icon(Icons.share_rounded, size: 16),
+                //                    color: primary,
+                //                    textColor: onPrimary,
+                //                    onPressed: () {},
+                //                  ),
+                //                ),
               ],
             ),
           ],

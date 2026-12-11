@@ -1,17 +1,10 @@
 import 'package:equatable/equatable.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 
 @immutable
-abstract class SliderColorEvent extends Equatable {
-  const SliderColorEvent();
-}
+abstract class const SliderColorEvent() extends Equatable;
 
-class MoveColor extends SliderColorEvent {
-  const MoveColor(this.color, this.updateTextField);
-
-  final Color color;
-  final bool updateTextField;
-
+class const MoveColor(final Color color, final bool updateTextField) extends SliderColorEvent {
   @override
   String toString() => "MoveColor... $color";
 
@@ -19,13 +12,7 @@ class MoveColor extends SliderColorEvent {
   List<Object> get props => [color, updateTextField];
 }
 
-class MoveRGB extends SliderColorEvent {
-  const MoveRGB(this.r, this.g, this.b);
-
-  final int r;
-  final int g;
-  final int b;
-
+class const MoveRGB(final int r, final int g, final int b) extends SliderColorEvent {
   @override
   String toString() => "MoveRGB...";
 
@@ -33,12 +20,8 @@ class MoveRGB extends SliderColorEvent {
   List<Object> get props => [r, g, b];
 }
 
-class MoveHSV extends SliderColorEvent {
-  const MoveHSV(this.h, this.s, this.v) : super();
-
-  final double h;
-  final double s;
-  final double v;
+class const MoveHSV(final double h, final double s, final double v) extends SliderColorEvent {
+  this : super();
 
   @override
   String toString() => "MoveHSV...";
@@ -47,12 +30,8 @@ class MoveHSV extends SliderColorEvent {
   List<Object> get props => [h, s, v];
 }
 
-class MoveHSLuv extends SliderColorEvent {
-  const MoveHSLuv(this.h, this.s, this.l) : super();
-
-  final double h;
-  final double s;
-  final double l;
+class const MoveHSLuv(final double h, final double s, final double l) extends SliderColorEvent {
+  this : super();
 
   @override
   String toString() => "MoveHSLuv...";

@@ -1,17 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-class ExpandedSection extends StatefulWidget {
-  const ExpandedSection({super.key, this.expand = false, this.child});
-
-  final Widget? child;
-  final bool? expand;
-
+class const ExpandedSection({super.key, final bool? expand = false, final Widget? child}) extends StatefulWidget {
   @override
   _ExpandedSectionState createState() => _ExpandedSectionState();
 }
 
-class _ExpandedSectionState extends State<ExpandedSection>
-    with SingleTickerProviderStateMixin {
+class _ExpandedSectionState() extends State<ExpandedSection> with SingleTickerProviderStateMixin {
   late AnimationController expandController;
   late Animation<double> animation;
 
@@ -23,14 +17,8 @@ class _ExpandedSectionState extends State<ExpandedSection>
 
   ///Setting up the animation
   void prepareAnimations() {
-    expandController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 250),
-    );
-    final Animation<double> curve = CurvedAnimation(
-      parent: expandController,
-      curve: Curves.easeInOut,
-    );
+    expandController = AnimationController(vsync: this, duration: const Duration(milliseconds: 250));
+    final Animation<double> curve = CurvedAnimation(parent: expandController, curve: Curves.easeInOut);
     animation = Tween<double>(begin: 0.0, end: 1.0).animate(curve)
       ..addListener(() {
         setState(() {});
@@ -59,10 +47,6 @@ class _ExpandedSectionState extends State<ExpandedSection>
 
   @override
   Widget build(BuildContext context) {
-    return SizeTransition(
-      axisAlignment: 1.0,
-      sizeFactor: animation,
-      child: widget.child,
-    );
+    return SizeTransition(alignment: Alignment.bottomCenter, sizeFactor: animation, child: widget.child);
   }
 }

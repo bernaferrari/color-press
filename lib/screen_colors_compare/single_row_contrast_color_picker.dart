@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../blocs/blocs.dart';
@@ -6,16 +6,11 @@ import '../blocs/multiple_contrast_compare/rgb_hsluv_tuple.dart';
 import '../contrast_util.dart';
 import '../util/constants.dart';
 
-class SingleRowContrastColorPicker extends StatelessWidget {
-  const SingleRowContrastColorPicker({
-    required this.colorsRange,
-    required this.currentKey,
-    Key? key,
-  }) : super(key: key);
-
-  final ColorType currentKey;
-  final List<RgbHSLuvTupleWithContrast> colorsRange;
-
+class const SingleRowContrastColorPicker({
+  required final List<RgbHSLuvTupleWithContrast> colorsRange,
+  required final ColorType currentKey,
+  super.key,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -35,10 +30,7 @@ class SingleRowContrastColorPicker extends StatelessWidget {
                   rgbHsluvTuple: colorsRange[i],
                   contrast: colorsRange[i].contrast,
                   onPressed: () {
-                    context.read<ColorsCubit>().updateColor(
-                          rgbColor: colorsRange[i].rgbColor,
-                          selected: currentKey,
-                        );
+                    context.read<ColorsCubit>().updateColor(rgbColor: colorsRange[i].rgbColor, selected: currentKey);
                   },
                 ),
               ),
@@ -49,21 +41,15 @@ class SingleRowContrastColorPicker extends StatelessWidget {
   }
 }
 
-class _ContrastItemCompacted extends StatelessWidget {
-  const _ContrastItemCompacted({
-    required this.rgbHsluvTuple,
-    required this.contrast,
-    this.onPressed,
-  });
-
-  final RgbHSLuvTupleWithContrast rgbHsluvTuple;
-  final double contrast;
-  final VoidCallback? onPressed;
-
+class const _ContrastItemCompacted({
+  required final RgbHSLuvTupleWithContrast rgbHsluvTuple,
+  required final double contrast,
+  final VoidCallback? onPressed,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textColor = (rgbHsluvTuple.hsluvColor.lightness < kLightnessThreshold)
-        ? Colors.white.withOpacity(0.87)
+        ? Colors.white.withValues(alpha: 0.87)
         : Colors.black87;
 
     return ElevatedButton(
@@ -79,25 +65,16 @@ class _ContrastItemCompacted extends StatelessWidget {
         children: <Widget>[
           Text(
             rgbHsluvTuple.hsluvColor.lightness.round().toString(),
-            style: Theme.of(context)
-                .textTheme
-                .bodySmall!
-                .copyWith(color: textColor),
+            style: Theme.of(context).textTheme.bodySmall!.copyWith(color: textColor),
           ),
           Text(
             contrast.toStringAsPrecision(3),
-            style: Theme.of(context)
-                .textTheme
-                .bodySmall!
-                .copyWith(fontSize: 10, color: textColor),
+            style: Theme.of(context).textTheme.bodySmall!.copyWith(fontSize: 10, color: textColor),
           ),
           Text(
             getContrastLetters(contrast),
-            style: Theme.of(context)
-                .textTheme
-                .bodySmall!
-                .copyWith(fontSize: 8, color: textColor),
-          )
+            style: Theme.of(context).textTheme.bodySmall!.copyWith(fontSize: 8, color: textColor),
+          ),
         ],
       ),
     );

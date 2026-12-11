@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:colorstudio/blocs/blocs.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hsluv/hsluvcolor.dart';
 
@@ -11,10 +11,7 @@ import '../util/color_util.dart';
 import '../util/constants.dart';
 
 const darkTheme2 = [
-  [
-    Color(0xff1da1f3),
-    Color(0xff16202a),
-  ],
+  [Color(0xff1da1f3), Color(0xff16202a)],
   [Color(0xff4286f5), Color(0xff1b1b1b)],
   [Color(0xff319de6), Color(0xff20222f)],
   [Color(0xff2a9a8c), Color(0xff001b12)],
@@ -217,11 +214,7 @@ const claimTheme = [
   ),
 ];
 
-HSLuvColor addLuv(
-    {required HSLuvColor luv,
-    int hue = 0,
-    int saturation = 0,
-    int lightness = 0}) {
+HSLuvColor addLuv({required HSLuvColor luv, int hue = 0, int saturation = 0, int lightness = 0}) {
   return HSLuvColor.fromHSL(
     math.max(0, (luv.hue + hue).abs() % 360),
     math.max(0, math.min(luv.saturation + saturation, 100)),
@@ -229,32 +222,17 @@ HSLuvColor addLuv(
   );
 }
 
-Color luvSetHue(
-    {required HSLuvColor luv,
-    double hue = 0,
-    double saturation = 0,
-    double lightness = 0}) {
-  return HSLuvColor.fromHSL(
-    math.max(0, (luv.hue + hue).abs() % 360),
-    saturation,
-    lightness,
-  ).toColor();
+Color luvSetHue({required HSLuvColor luv, double hue = 0, double saturation = 0, double lightness = 0}) {
+  return HSLuvColor.fromHSL(math.max(0, (luv.hue + hue).abs() % 360), saturation, lightness).toColor();
 }
 
-class NewScreen extends StatelessWidget {
-  const NewScreen({
-    this.rgbColors,
-    this.rgbColorsWithBlindness,
-    this.hsluvColors,
-    this.locked,
-    Key? key,
-  }) : super(key: key);
-
-  final Map<ColorType, Color>? rgbColors;
-  final Map<ColorType, Color>? rgbColorsWithBlindness;
-  final Map<ColorType, HSLuvColor>? hsluvColors;
-  final Map<ColorType, bool>? locked;
-
+class const NewScreen({
+  final Map<ColorType, Color>? rgbColors,
+  final Map<ColorType, Color>? rgbColorsWithBlindness,
+  final Map<ColorType, HSLuvColor>? hsluvColors,
+  final Map<ColorType, bool>? locked,
+  super.key,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const cupertinoiOS = [
@@ -266,7 +244,7 @@ class NewScreen extends StatelessWidget {
       Color(0xffBE5AEC),
       Color(0xffFF3B3D),
       Color(0xff54D4FD),
-      Color(0xffFFD53D)
+      Color(0xffFFD53D),
     ];
 
     const cupertinoiOSAccessible = [
@@ -278,7 +256,7 @@ class NewScreen extends StatelessWidget {
       Color(0xffD98FFA),
       Color(0xffFF6463),
       Color(0xff63D9FD),
-      Color(0xffFDD145)
+      Color(0xffFDD145),
     ];
 
     const materialA400 = [
@@ -436,11 +414,7 @@ class NewScreen extends StatelessWidget {
       ],
     ];
 
-    final combinations = [
-      ...grayColors,
-      ...combinationsDynamic,
-      ...combinationsClaim
-    ];
+    final combinations = [...grayColors, ...combinationsDynamic, ...combinationsClaim];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -452,7 +426,7 @@ class NewScreen extends StatelessWidget {
                 borderRadius: BorderRadius.circular(16),
                 child: SwitchListTile(
                   tileColor: Theme.of(context).colorScheme.surface,
-                  activeColor: Theme.of(context).colorScheme.primary,
+                  activeThumbColor: Theme.of(context).colorScheme.primary,
                   value: true,
                   onChanged: (value) {},
                   title: const Text("High Contrast"),
@@ -465,7 +439,7 @@ class NewScreen extends StatelessWidget {
                 borderRadius: BorderRadius.circular(16),
                 child: SwitchListTile(
                   tileColor: Theme.of(context).colorScheme.surface,
-                  activeColor: Theme.of(context).colorScheme.primary,
+                  activeThumbColor: Theme.of(context).colorScheme.primary,
                   value: true,
                   onChanged: (value) {},
                   title: const Text("Dark Theme"),
@@ -525,12 +499,7 @@ class NewScreen extends StatelessWidget {
               SliverToBoxAdapter(
                 child: Card(
                   shape: RoundedRectangleBorder(
-                    side: BorderSide(
-                      color: Theme.of(context)
-                          .colorScheme
-                          .onBackground
-                          .withOpacity(0.40),
-                    ),
+                    side: BorderSide(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.40)),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Padding(
@@ -550,10 +519,7 @@ class NewScreen extends StatelessWidget {
                           alignment: WrapAlignment.center,
                           children: [
                             ...cupertinoiOS.map(
-                              (d) => ColorButton(
-                                color: d,
-                                selected: d == rgbColors![ColorType.Primary],
-                              ),
+                              (d) => ColorButton(color: d, selected: d == rgbColors![ColorType.Primary]),
                             ),
                             const RainbowButton(),
                           ],
@@ -571,24 +537,17 @@ class NewScreen extends StatelessWidget {
                   crossAxisSpacing: 16,
                   mainAxisSpacing: 16,
                 ),
-                delegate: SliverChildBuilderDelegate(
-                  (_, index) {
-                    return Theme(
-                      data: Theme.of(context).copyWith(
-                        colorScheme: Theme.of(context).colorScheme.copyWith(
-                              background: combinations[index][0],
-                              surface: combinations[index][1],
-                            ),
-                      ),
-                      child: DynamicTemplatePreview(
-                        backgroundColor: combinations[index][0],
-                        surfaceColor: combinations[index][1],
-                        isDynamic: true,
-                      ),
-                    );
-                  },
-                  childCount: combinations.length,
-                ),
+                delegate: SliverChildBuilderDelegate((_, index) {
+                  return Theme(
+                    data: Theme.of(context)
+                        .copyWith(colorScheme: Theme.of(context).colorScheme.copyWith(surface: combinations[index][1])),
+                    child: DynamicTemplatePreview(
+                      backgroundColor: combinations[index][0],
+                      surfaceColor: combinations[index][1],
+                      isDynamic: true,
+                    ),
+                  );
+                }, childCount: combinations.length),
               ),
               SliverToBoxAdapter(
                 child: Padding(
@@ -607,38 +566,28 @@ class NewScreen extends StatelessWidget {
                   crossAxisSpacing: 16,
                   mainAxisSpacing: 16,
                 ),
-                delegate: SliverChildBuilderDelegate(
-                  (_, index) {
-                    return Theme(
-                      data: Theme.of(context).copyWith(
-                        colorScheme: Theme.of(context).colorScheme.copyWith(
-                              primary: darkTheme2[index][0],
-                              background: darkTheme2[index][1],
-                              surface: Color.alphaBlend(
-                                Theme.of(context)
-                                    .colorScheme
-                                    .onBackground
-                                    .withOpacity(0.10),
-                                darkTheme2[index][1],
-                              ),
-                            ),
-                      ),
-                      child: DynamicTemplatePreview(
-                        title: index.toString(),
-                        backgroundColor: darkTheme2[index][1],
-                        isDynamic: false,
-                        surfaceColor: Color.alphaBlend(
-                          Theme.of(context)
-                              .colorScheme
-                              .onBackground
-                              .withOpacity(0.10),
+                delegate: SliverChildBuilderDelegate((_, index) {
+                  return Theme(
+                    data: Theme.of(context).copyWith(
+                      colorScheme: Theme.of(context).colorScheme.copyWith(
+                        primary: darkTheme2[index][0],
+                        surface: Color.alphaBlend(
+                          Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.10),
                           darkTheme2[index][1],
                         ),
                       ),
-                    );
-                  },
-                  childCount: darkTheme2.length,
-                ),
+                    ),
+                    child: DynamicTemplatePreview(
+                      title: index.toString(),
+                      backgroundColor: darkTheme2[index][1],
+                      isDynamic: false,
+                      surfaceColor: Color.alphaBlend(
+                        Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.10),
+                        darkTheme2[index][1],
+                      ),
+                    ),
+                  );
+                }, childCount: darkTheme2.length),
               ),
             ],
           ),
@@ -648,16 +597,7 @@ class NewScreen extends StatelessWidget {
   }
 }
 
-class ColorButton extends StatelessWidget {
-  const ColorButton({
-    Key? key,
-    required this.color,
-    required this.selected,
-  }) : super(key: key);
-
-  final Color color;
-  final bool selected;
-
+class const ColorButton({super.key, required final Color color, required final bool selected}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
@@ -667,24 +607,16 @@ class ColorButton extends StatelessWidget {
         style: ElevatedButton.styleFrom(
           shape: const CircleBorder(),
           backgroundColor: color,
-          side: BorderSide(
-            color: Colors.white.withOpacity(0.20),
-            width: 1,
-          ),
+          side: BorderSide(color: Colors.white.withValues(alpha: 0.20), width: 1),
         ),
         onPressed: () {
-          context
-              .read<ColorsCubit>()
-              .updateRgbColor(rgbColor: color, selected: ColorType.Primary);
+          context.read<ColorsCubit>().updateRgbColor(rgbColor: color, selected: ColorType.Primary);
         },
         child: selected
             ? Container(
                 width: 8,
                 height: 8,
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                ),
+                decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
               )
             : null,
       ),
@@ -692,14 +624,7 @@ class ColorButton extends StatelessWidget {
   }
 }
 
-class RainbowButton extends StatelessWidget {
-  const RainbowButton({
-    Key? key,
-    this.selected,
-  }) : super(key: key);
-
-  final bool? selected;
-
+class const RainbowButton({super.key, final bool? selected}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
@@ -709,10 +634,7 @@ class RainbowButton extends StatelessWidget {
         style: ElevatedButton.styleFrom(
           shape: const CircleBorder(),
           padding: EdgeInsets.zero,
-          side: BorderSide(
-            color: Colors.white.withOpacity(0.20),
-            width: 1,
-          ),
+          side: BorderSide(color: Colors.white.withValues(alpha: 0.20), width: 1),
         ),
         onPressed: () {},
         child: Container(
@@ -720,20 +642,11 @@ class RainbowButton extends StatelessWidget {
           height: 28,
           decoration: const BoxDecoration(
             gradient: LinearGradient(
-                begin: Alignment.topRight,
-                end: Alignment.bottomLeft,
-                stops: [
-                  0.1,
-                  0.3,
-                  0.6,
-                  0.9
-                ],
-                colors: [
-                  Colors.yellow,
-                  Colors.red,
-                  Colors.indigo,
-                  Colors.blue
-                ]),
+              begin: Alignment.topRight,
+              end: Alignment.bottomLeft,
+              stops: [0.1, 0.3, 0.6, 0.9],
+              colors: [Colors.yellow, Colors.red, Colors.indigo, Colors.blue],
+            ),
             color: Colors.white,
             shape: BoxShape.circle,
           ),
@@ -743,22 +656,14 @@ class RainbowButton extends StatelessWidget {
   }
 }
 
-class CustomSeparator extends StatelessWidget {
-  const CustomSeparator({Key? key, this.numberOfLines}) : super(key: key);
-
-  final int? numberOfLines;
-
+class const CustomSeparator({super.key, final int? numberOfLines}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceAround,
       children: [
         for (var i = 0; i < numberOfLines!; i++)
-          Container(
-            height: 16,
-            width: 1,
-            color: Colors.white.withOpacity(0.30),
-          ),
+          Container(height: 16, width: 1, color: Colors.white.withValues(alpha: 0.30)),
       ],
     );
   }

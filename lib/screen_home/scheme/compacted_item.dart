@@ -1,27 +1,17 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_feather_icons/flutter_feather_icons.dart';
 
 import '../../blocs/blocs.dart';
 import '../../util/constants.dart';
 
-class SchemeCompactedItem extends StatelessWidget {
-  const SchemeCompactedItem({
-    required this.rgbColor,
-    required this.currentType,
-    this.onPressed,
-    this.locked = false,
-    this.expanded = false,
-    Key? key,
-  }) : super(key: key);
-
-  final Color rgbColor;
-  final ColorType currentType;
-  final bool locked;
-  final bool expanded;
-  final VoidCallback? onPressed;
-
+class const SchemeCompactedItem({
+  required final Color rgbColor,
+  required final ColorType currentType,
+  final VoidCallback? onPressed,
+  final bool locked = false,
+  final bool expanded = false,
+  super.key,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
@@ -29,10 +19,7 @@ class SchemeCompactedItem extends StatelessWidget {
         Expanded(
           child: TextButton(
             onPressed: onPressed,
-            style: TextButton.styleFrom(
-              shape: const RoundedRectangleBorder(),
-              padding: EdgeInsets.zero,
-            ),
+            style: TextButton.styleFrom(shape: const RoundedRectangleBorder(), padding: EdgeInsets.zero),
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 48),
               child: Row(
@@ -43,12 +30,7 @@ class SchemeCompactedItem extends StatelessWidget {
                     height: 24,
                     decoration: BoxDecoration(
                       color: rgbColor,
-                      border: Border.all(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .onSurface
-                            .withOpacity(0.3),
-                      ),
+                      border: Border.all(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.3)),
                       borderRadius: const BorderRadius.all(Radius.circular(12)),
                     ),
                   ),
@@ -60,24 +42,16 @@ class SchemeCompactedItem extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
                         Text(
-                          describeEnum(currentType),
+                          currentType.name,
                           overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleMedium!
-                              .copyWith(
-                                color: Theme.of(context).colorScheme.onSurface,
-                              ),
+                          style: Theme.of(context).textTheme.titleMedium!
+                              .copyWith(color: Theme.of(context).colorScheme.onSurface),
                         ),
                       ],
                     ),
                   ),
                   ...[
-                    Icon(
-                      expanded
-                          ? Icons.keyboard_arrow_up_rounded
-                          : Icons.keyboard_arrow_down_rounded,
-                    ),
+                    Icon(expanded ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded),
                     const SizedBox(width: 16),
                   ],
                 ],
@@ -86,38 +60,23 @@ class SchemeCompactedItem extends StatelessWidget {
           ),
         ),
         if (currentType != ColorType.Primary) ...[
-          Container(
-            width: 1,
-            height: 46,
-            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.20),
-          ),
+          Container(width: 1, height: 46, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.20)),
           // SizedBox(width: 8),
           TextButton(
             style: TextButton.styleFrom(shape: const RoundedRectangleBorder()),
             onPressed: () {
-              context
-                  .read<ColorsCubit>()
-                  .updateLock(shouldLock: !locked, selectedLock: currentType);
+              context.read<ColorsCubit>().updateLock(shouldLock: !locked, selectedLock: currentType);
             },
             child: Container(
               padding: const EdgeInsets.all(8),
               margin: const EdgeInsets.symmetric(horizontal: 8),
               decoration: BoxDecoration(
-                color: !locked
-                    ? null
-                    : Theme.of(context).colorScheme.onSurface.withOpacity(0.10),
-                border: Border.all(
-                  color:
-                      Theme.of(context).colorScheme.onSurface.withOpacity(0.20),
-                ),
+                color: !locked ? null : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.10),
+                border: Border.all(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.20)),
                 // even the tiniest detail must be honored.
                 // only show round radius on the last element when not expanded.
                 borderRadius: BorderRadius.only(
-                  bottomRight: Radius.circular(
-                    (currentType == ColorType.Surface && expanded == false)
-                        ? 8.0
-                        : 0.0,
-                  ),
+                  bottomRight: Radius.circular((currentType == ColorType.Surface && expanded == false) ? 8.0 : 0.0),
                 ),
               ),
               child: Row(
@@ -130,11 +89,8 @@ class SchemeCompactedItem extends StatelessWidget {
                       Text(
                         locked ? "AUTO" : "MANUAL",
                         style: Theme.of(context).textTheme.bodySmall!.copyWith(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onSurface
-                                  .withOpacity(locked ? 1.0 : 0.5),
-                            ),
+                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: locked ? 1.0 : 0.5),
+                        ),
                       ),
                       Visibility(
                         maintainState: true,
@@ -143,21 +99,15 @@ class SchemeCompactedItem extends StatelessWidget {
                         maintainSemantics: true,
                         maintainSize: true,
                         visible: false,
-                        child: Text(
-                          "MANUAL",
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
+                        child: Text("MANUAL", style: Theme.of(context).textTheme.bodySmall),
                       ),
                     ],
                   ),
                   const SizedBox(width: 8),
                   Icon(
-                    locked ? FeatherIcons.lock : FeatherIcons.unlock,
+                    locked ? Icons.lock_rounded : Icons.lock_open_rounded,
                     size: 16,
-                    color: Theme.of(context)
-                        .colorScheme
-                        .onSurface
-                        .withOpacity(locked ? 1.0 : 0.5),
+                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: locked ? 1.0 : 0.5),
                   ),
                 ],
               ),

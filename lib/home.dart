@@ -1,10 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-class Home2 extends StatelessWidget {
-  const Home2({
-    Key? key,
-  }) : super(key: key);
-
+class const Home2({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -15,10 +11,7 @@ class Home2 extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.center,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(
-                  "Color Studio",
-                  style: Theme.of(context).textTheme.headlineMedium,
-                ),
+                Text("Color Studio", style: Theme.of(context).textTheme.headlineMedium),
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 200),
                   child: Container(
@@ -34,13 +27,11 @@ class Home2 extends StatelessWidget {
                     child: Center(
                       child: Text(
                         "Gradient",
-                        style: Theme.of(context).textTheme.titleLarge!.copyWith(
-                              color: Colors.black,
-                            ),
+                        style: Theme.of(context).textTheme.titleLarge!.copyWith(color: Colors.black),
                       ),
                     ),
                   ),
-                )
+                ),
               ],
             ),
           ),

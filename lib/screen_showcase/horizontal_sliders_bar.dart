@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_feather_icons/flutter_feather_icons.dart';
 import 'package:hsluv/hsluvcolor.dart';
 
 import '../blocs/blocs.dart';
@@ -10,70 +9,64 @@ import '../screen_single_color/screen_single.dart';
 import '../shared_widgets/outlined_icon_button.dart';
 import '../util/constants.dart';
 
-class HorizontalSlidersBar extends StatelessWidget {
-  const HorizontalSlidersBar({super.key, this.onPressed});
-
-  final Function? onPressed;
-
+class const HorizontalSlidersBar({super.key, final Function? onPressed}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ColorsCubit, ColorsState>(builder: (_, state) {
-      final rgbColor = state.rgbColors[state.selected]!;
+    return BlocBuilder<ColorsCubit, ColorsState>(
+      builder: (_, state) {
+        final rgbColor = state.rgbColors[state.selected]!;
 
-      final rgb = RGBSlider(
+        final rgb = RGBSlider(
           color: rgbColor,
           onChanged: (r, g, b) {
-            context
-                .read<ColorsCubit>()
-                .updateColor(rgbColor: Color.fromARGB(255, r, g, b));
-          });
+            context.read<ColorsCubit>().updateColor(rgbColor: Color.fromARGB(255, r, g, b));
+          },
+        );
 
-      final hsluv = HSLuvSlider(
+        final hsluv = HSLuvSlider(
           color: state.hsluvColors[state.selected]!,
           onChanged: (h, s, l) {
-            context
-                .read<ColorsCubit>()
-                .updateColor(hsLuvColor: HSLuvColor.fromHSL(h, s, l));
-          });
+            context.read<ColorsCubit>().updateColor(hsLuvColor: HSLuvColor.fromHSL(h, s, l));
+          },
+        );
 
-      final hsv = HSVSlider(
+        final hsv = HSVSlider(
           color: HSVColor.fromColor(rgbColor),
           onChanged: (h, s, v) {
             final updatedHSV = HSVColor.fromAHSV(1.0, h, s, v);
-            context
-                .read<ColorsCubit>()
-                .updateColor(rgbColor: updatedHSV.toColor());
-          });
+            context.read<ColorsCubit>().updateColor(rgbColor: updatedHSV.toColor());
+          },
+        );
 
-      return Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Padding(
-            padding: const EdgeInsets.only(
-                left: 8.0, right: 8.0, top: 12.0, bottom: 8.0),
-            child: SliderWithSelector(
-              sliders: [rgb, hsluv, hsv],
-              color: rgbColor,
-              thumbColor: state.rgbColors[ColorType.Background]!,
-              context: context,
-            ),
-          ),
-          ThemeBar(
-            selected: state.selected,
-            rgbColors: state.rgbColors,
-            locked: state.locked,
-            isExpanded: null,
-            leading: Padding(
-              padding: const EdgeInsets.only(left: 8.0),
-              child: OutlinedIconButton(
-                onPressed: onPressed as void Function()?,
-                child: const Icon(FeatherIcons.x, size: 16),
+        return Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Padding(
+              padding: const EdgeInsets.only(left: 8.0, right: 8.0, top: 12.0, bottom: 8.0),
+              child: SliderWithSelector(
+                sliders: [rgb, hsluv, hsv],
+                color: rgbColor,
+                thumbColor: state.rgbColors[ColorType.Background]!,
+                context: context,
               ),
             ),
-          ),
-        ],
-      );
-    });
+            ThemeBar(
+              selected: state.selected,
+              rgbColors: state.rgbColors,
+              locked: state.locked,
+              isExpanded: null,
+              leading: Padding(
+                padding: const EdgeInsets.only(left: 8.0),
+                child: OutlinedIconButton(
+                  onPressed: onPressed as void Function()?,
+                  child: const Icon(Icons.close_rounded, size: 16),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
   }
 }
