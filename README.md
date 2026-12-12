@@ -6,7 +6,7 @@ Build a four-color palette and see it at work on a record sleeve, a poster, a mu
 
 ## Try it
 
-Start with a curated palette or generate a Material 3 theme. Pick a swatch and turn the hue dial. The preview and contrast ratios update as you drag.
+Start with a curated palette or generate a Material 3 theme. Pick a swatch, turn the hue dial, then drag across the dot grid to adjust chroma and lightness together. The preview and contrast ratios update as you drag.
 
 - **Fine-tune a color** in OKLCH, HCT or HSLuv, or enter exact hex or RGB values.
 - **Check readability** by comparing text against each background, adjusting contrast to meet WCAG targets and simulating color vision differences.

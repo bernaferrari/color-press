@@ -167,9 +167,18 @@ void main() {
     );
     await tester.pumpAndSettle();
     final dial = tester.getRect(find.bySemanticsLabel('Hue'));
-    await tester.tapAt(dial.centerRight - const Offset(12, 0));
-    await tester.pumpAndSettle();
-    expect(find.text('90°'), findsOneWidget);
+    for (final (position, degrees) in [
+      (dial.topCenter + const Offset(0, 12), '0'),
+      (dial.bottomCenter - const Offset(0, 12), '180'),
+      (dial.centerRight - const Offset(12, 0), '90'),
+    ]) {
+      await tester.tapAt(position);
+      await tester.pumpAndSettle();
+      final digits = tester.getRect(find.text(degrees));
+      expect(digits.center.dx, closeTo(dial.center.dx, .01));
+      expect(tester.getTopLeft(find.text('°')).dx, greaterThan(digits.right));
+      expect(tester.getSemantics(find.bySemanticsLabel('Hue')).value, '$degrees°');
+    }
     expect(changes, isEmpty);
     await tester.tap(find.bySemanticsLabel('Chroma'));
     await tester.pumpAndSettle();
@@ -177,6 +186,72 @@ void main() {
     expect(color.hue, closeTo(90, 1));
     expect(color.fraction, closeTo(.5, .02));
   });
+
+  testWidgets('Chroma keeps the original hue from neutral to the gamut edge', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 850);
+    addTearDown(tester.view.reset);
+    final changes = <Palette>[];
+    await tester.pumpWidget(BoxedApp(palette(editions.first), onSave: changes.add));
+    await tester.pumpAndSettle();
+    final track = tester.getRect(find.bySemanticsLabel('Chroma'));
+    final start = PickerColor.fromColor(PickerSpace.oklch, Color(editions.first.first));
+    for (final (position, fraction) in [
+      (track.centerLeft + const Offset(1, 0), 0.0),
+      (track.center, .5),
+      (track.centerRight - const Offset(1, 0), 1.0),
+    ]) {
+      await tester.tapAt(position);
+      await tester.pumpAndSettle();
+      expect(hex(changes.last[roles.first]!), hex(start.withFraction(fraction).rgb));
+    }
+  });
+
+  testWidgets('both ends of the lightness track stay reachable on a narrow screen', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 850);
+    addTearDown(tester.view.reset);
+    final changes = <Palette>[];
+    await tester.pumpWidget(BoxedApp(palette(editions.first), onSave: changes.add));
+    await tester.pumpAndSettle();
+    final track = tester.getRect(find.bySemanticsLabel('Lightness'));
+    await tester.tapAt(track.centerLeft + const Offset(1, 0));
+    await tester.pumpAndSettle();
+    expect(hex(changes.last[roles.first]!), '000000');
+    await tester.tapAt(track.centerRight - const Offset(1, 0));
+    await tester.pumpAndSettle();
+    expect(hex(changes.last[roles.first]!), 'FFFFFF');
+  });
+
+  for (final space in PickerSpace.values) {
+    testWidgets('the ${space.label} field edits both axes continuously and commits once', (tester) async {
+      final previews = <Color?>[];
+      final commits = <Color>[];
+      final initial = Color(editions.first.first);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Material(
+            child: Center(
+              child: SizedBox(width: 360, child: Picker(initial, previews.add, commits.add, space: space)),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final field = tester.getRect(find.byKey(const ValueKey('color-field')));
+      final gesture = await tester.startGesture(field.bottomLeft + const Offset(1, -1));
+      await gesture.moveTo(field.center);
+      await tester.pump();
+      await gesture.moveTo(field.centerRight - const Offset(1, 0));
+      await tester.pump();
+      final expected = PickerColor.fromColor(space, initial).withLevel(50).withFraction(1).rgb;
+      expect(hex(previews.last!), hex(expected));
+      expect(commits, isEmpty);
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(commits.map(hex), [hex(expected)]);
+    });
+  }
 
   test('OKLCH red and sRGB boundary colors round trip', () {
     final red = OklchColor.fromColor(const Color(0xffff0000));
