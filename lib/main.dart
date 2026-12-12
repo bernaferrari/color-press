@@ -15,7 +15,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   if (!kIsWeb) {
     if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
-      setWindowTitle('Color Studio');
+      setWindowTitle('Color Press');
       setWindowMinSize(const Size(350, 440));
     }
     Hive.init((await getApplicationDocumentsDirectory()).path);
@@ -40,7 +40,7 @@ class const BoxedApp(final Palette initial, {final ValueChanged<Palette>? onSave
     child: BlocListener<ColorsCubit, ColorsState>(
       listenWhen: (a, b) => !mapEquals(a.rgbColors, b.rgbColors),
       listener: (_, state) => onSave?.call(state.rgbColors),
-      child: const ColorStudioApp(),
+      child: const ColorPressApp(),
     ),
   );
 }

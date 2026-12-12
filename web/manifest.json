@@ -1,12 +1,11 @@
 {
-    "name": "Color Studio",
-    "short_name": "Color Studio",
+    "name": "Color Press",
+    "short_name": "Color Press",
     "start_url": ".",
-    "display": "minimal-ui",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "Color Studio",
-    "orientation": "portrait-primary",
+    "display": "standalone",
+    "background_color": "#FAF8F3",
+    "theme_color": "#FAF8F3",
+    "description": "Design four-color palettes, preview record covers and check text contrast.",
     "prefer_related_applications": false,
     "icons": [
         {

@@ -9,10 +9,10 @@ import 'screen_colors_compare/colors_compare_screen.dart';
 import 'screen_single_color/screen_single.dart';
 import 'studio/studio.dart';
 
-class const ColorStudioApp({super.key}) extends StatelessWidget {
+class const ColorPressApp({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'Color Studio',
+    title: 'Color Press',
     debugShowCheckedModeBanner: false,
     theme: ThemeData(
       fontFamily: 'Jakarta',

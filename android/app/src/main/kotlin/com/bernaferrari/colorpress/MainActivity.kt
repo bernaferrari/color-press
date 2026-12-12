@@ -1,4 +1,4 @@
-package com.bernaferrari.colorstudio
+package com.bernaferrari.colorpress
 
 import io.flutter.embedding.android.FlutterActivity
 

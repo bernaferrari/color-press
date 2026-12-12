@@ -15,7 +15,7 @@ plugins {
 }
 
 android {
-    namespace = "com.bernaferrari.colorstudio"
+    namespace = "com.bernaferrari.colorpress"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -25,7 +25,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.bernaferrari.colorstudio"
+        applicationId = "com.bernaferrari.colorpress"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

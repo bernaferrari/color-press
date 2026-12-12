@@ -1,14 +1,14 @@
-import 'package:colorstudio/example/screens/export_colors.dart';
-import 'package:colorstudio/main.dart';
-import 'package:colorstudio/studio/artwork.dart';
-import 'package:colorstudio/studio/contrast.dart';
-import 'package:colorstudio/studio/palette.dart';
-import 'package:colorstudio/studio/picker.dart';
-import 'package:colorstudio/studio/picker_color.dart';
-import 'package:colorstudio/studio/oklch_color.dart';
-import 'package:colorstudio/studio/templates.dart';
-import 'package:colorstudio/util/calculate_contrast.dart';
-import 'package:colorstudio/util/shuffle_color.dart';
+import 'package:color_press/example/screens/export_colors.dart';
+import 'package:color_press/main.dart';
+import 'package:color_press/studio/artwork.dart';
+import 'package:color_press/studio/contrast.dart';
+import 'package:color_press/studio/palette.dart';
+import 'package:color_press/studio/picker.dart';
+import 'package:color_press/studio/picker_color.dart';
+import 'package:color_press/studio/oklch_color.dart';
+import 'package:color_press/studio/templates.dart';
+import 'package:color_press/util/calculate_contrast.dart';
+import 'package:color_press/util/shuffle_color.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

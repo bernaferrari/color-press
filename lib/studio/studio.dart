@@ -216,7 +216,7 @@ class _StudioState() extends State<Studio> {
           child: FittedBox(
             alignment: Alignment.centerLeft,
             fit: BoxFit.scaleDown,
-            child: Text('Color Studio', style: heading.copyWith(fontSize: compact ? 18 : 23, letterSpacing: -1)),
+            child: Text('Color Press', style: heading.copyWith(fontSize: compact ? 18 : 23, letterSpacing: -1)),
           ),
         ),
         IconButton(tooltip: 'Undo', onPressed: cubit.canUndo ? cubit.undo : null, icon: const Icon(Icons.undo_rounded)),

@@ -1,6 +1,6 @@
-import 'package:colorstudio/example/color_with_inter.dart';
-import 'package:colorstudio/example/hsinter.dart';
-import 'package:colorstudio/util/hsinter_tiny.dart';
+import 'package:color_press/example/color_with_inter.dart';
+import 'package:color_press/example/hsinter.dart';
+import 'package:color_press/util/hsinter_tiny.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hsluv/hsluvcolor.dart';
 

@@ -51,7 +51,7 @@ class const _ContactInfo() extends StatelessWidget {
       children: <Widget>[
         const SizedBox(height: 16),
         Text(
-          "Color Studio",
+          "Color Press",
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.titleLarge!.copyWith(fontSize: 24, fontWeight: FontWeight.w600),
         ),
@@ -82,7 +82,7 @@ class const _ContactInfo() extends StatelessWidget {
               icon: const Icon(Icons.code_rounded),
               tooltip: "GitHub",
               onPressed: () async {
-                _launchURL("https://github.com/bernaferrari");
+                _launchURL("https://github.com/bernaferrari/color-press");
               },
             ),
             IconButton(
@@ -113,7 +113,7 @@ class const _ContactInfo() extends StatelessWidget {
               icon: const Icon(Icons.mail_rounded),
               tooltip: "Email",
               onPressed: () async {
-                const url = 'mailto:bernaferrari2+studio@gmail.com?subject=Color%20Studio%20feedback';
+                const url = 'mailto:bernaferrari2+colorpress@gmail.com?subject=Color%20Press%20feedback';
                 if (!await launchUrl(Uri.parse(url)) && context.mounted) {
                   ScaffoldMessenger.of(context).hideCurrentSnackBar();
                   const snackBar = SnackBar(content: Text('Error! No email app was found.'));
