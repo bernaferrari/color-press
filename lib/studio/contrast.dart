@@ -4,9 +4,15 @@ import '../util/calculate_contrast.dart';
 import '../util/constants.dart';
 import 'palette.dart';
 import 'picker.dart';
+import 'picker_color.dart';
 
-class const ContrastRows(final Palette colors, final ColorType selected, final ValueChanged<Color> apply, {super.key})
-    extends StatelessWidget {
+class const ContrastRows(
+  final Palette colors,
+  final ColorType selected,
+  final ValueChanged<Color> apply, {
+  required final PickerSpace space,
+  super.key,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
     children: [
@@ -47,7 +53,9 @@ class const ContrastRows(final Palette colors, final ColorType selected, final V
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text('Adjust ${selected.name.toLowerCase()} lightness to meet a WCAG contrast target.'),
+                Text(
+                  'Adjust ${selected.name.toLowerCase()} ${space.levelLabel.toLowerCase()} in ${space.label} to meet a WCAG contrast target.',
+                ),
                 for (final (name, target) in [('AA large', 3.0), ('AA', 4.5), ('AAA', 7.0)])
                   _target(context, name, target, fg, bg, ratio),
               ],
@@ -114,7 +122,7 @@ class const ContrastRows(final Palette colors, final ColorType selected, final V
   }
 
   Widget _target(BuildContext context, String name, double target, Color fg, Color bg, double ratio) {
-    final suggestion = fitContrast(fg, bg, target);
+    final suggestion = fitContrast(fg, bg, target, space: space);
     return SizedBox(
       height: 56,
       child: Row(

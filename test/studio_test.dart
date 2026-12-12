@@ -4,6 +4,8 @@ import 'package:colorstudio/studio/artwork.dart';
 import 'package:colorstudio/studio/contrast.dart';
 import 'package:colorstudio/studio/palette.dart';
 import 'package:colorstudio/studio/picker.dart';
+import 'package:colorstudio/studio/picker_color.dart';
+import 'package:colorstudio/studio/oklch_color.dart';
 import 'package:colorstudio/studio/templates.dart';
 import 'package:colorstudio/util/calculate_contrast.dart';
 import 'package:colorstudio/util/shuffle_color.dart';
@@ -33,8 +35,10 @@ void main() {
     expect(fitContrast(Colors.blue, const Color(0xff777777), 7), isNull);
     for (final edition in editions) {
       for (final bg in edition.map(Color.new)) {
-        final result = fitContrast(Color(edition.first), bg, 4.5)!;
-        expect(calculateContrast(parseHex(hex(result))!, bg), greaterThanOrEqualTo(4.5));
+        for (final space in PickerSpace.values) {
+          final result = fitContrast(Color(edition.first), bg, 4.5, space: space)!;
+          expect(calculateContrast(parseHex(hex(result))!, bg), greaterThanOrEqualTo(4.5));
+        }
       }
     }
   });
@@ -61,11 +65,7 @@ void main() {
     final changes = <Palette>[];
     await tester.pumpWidget(BoxedApp(palette(editions.first), onSave: changes.add));
     await tester.pumpAndSettle();
-    await tester.timedDrag(
-      find.bySemanticsLabel('Saturation'),
-      const Offset(-70, 32),
-      const Duration(milliseconds: 250),
-    );
+    await tester.timedDrag(find.bySemanticsLabel('Chroma'), const Offset(-70, 32), const Duration(milliseconds: 250));
     await tester.pumpAndSettle();
     expect(changes, hasLength(1));
     await tester.tap(find.byTooltip('Undo'));
@@ -157,7 +157,7 @@ void main() {
     expect(changes, isEmpty);
   });
 
-  testWidgets('the hue dial keeps a chosen hue while saturation is zero', (tester) async {
+  testWidgets('the hue dial keeps a chosen hue while chroma is zero', (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(1300, 860);
     addTearDown(tester.view.reset);
@@ -171,10 +171,70 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('90°'), findsOneWidget);
     expect(changes, isEmpty);
-    await tester.tap(find.bySemanticsLabel('Saturation'));
+    await tester.tap(find.bySemanticsLabel('Chroma'));
     await tester.pumpAndSettle();
-    final color = HSLColor.fromColor(changes.single[roles.first]!);
+    final color = PickerColor.fromColor(PickerSpace.oklch, changes.single[roles.first]!);
     expect(color.hue, closeTo(90, 1));
-    expect(color.saturation, closeTo(.5, .01));
+    expect(color.fraction, closeTo(.5, .02));
+  });
+
+  test('OKLCH red and sRGB boundary colors round trip', () {
+    final red = OklchColor.fromColor(const Color(0xffff0000));
+    expect(red.lightness, closeTo(62.796, .001));
+    expect(red.chroma, closeTo(.25768, .0001));
+    expect(red.hue, closeTo(29.234, .001));
+    for (final argb in [
+      0xff000000,
+      0xffffffff,
+      0xffff0000,
+      0xff00ff00,
+      0xff0000ff,
+      0xff00ffff,
+      0xffffff00,
+      0xffff00ff,
+      ...editions.expand((e) => e),
+    ]) {
+      expect(OklchColor.fromColor(Color(argb)).toColor().toARGB32(), argb);
+    }
+  });
+
+  for (final space in PickerSpace.values) {
+    test('${space.label} handles the gamut endpoints without losing hue', () {
+      final base = PickerColor.fromColor(space, const Color(0xff304beb));
+      expect(base.withLevel(0).rgb.toARGB32(), 0xff000000);
+      expect(base.withLevel(100).rgb.toARGB32(), 0xffffffff);
+      expect(base.withLevel(0).withLevel(base.level).rgb.toARGB32(), base.rgb.toARGB32());
+      expect(base.withLevel(100).withHue(170).withLevel(55).hue, 170);
+      for (final l in [10.0, 35.0, 75.0, 95.0]) {
+        final sample = base.withLevel(l).withFraction(1);
+        expect(sample.fraction, 1);
+        expect(sample.maxChroma, greaterThan(0));
+        expect(sample.rgb.toARGB32() >> 24, 255);
+      }
+    });
+  }
+
+  testWidgets('changing color space never edits the palette and follows swatch selection', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 880);
+    addTearDown(tester.view.reset);
+    final changes = <Palette>[];
+    final initial = palette(editions.first);
+    await tester.pumpWidget(BoxedApp(initial, onSave: changes.add));
+    await tester.pumpAndSettle();
+    expect(find.text('OKLCH'), findsOneWidget);
+    for (final mode in [PickerSpace.hct, PickerSpace.hsluv, PickerSpace.oklch]) {
+      await tester.tap(find.byTooltip('Color space'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(mode.label));
+      await tester.pumpAndSettle();
+      expect(find.text(mode.levelLabel), findsOneWidget);
+      expect(find.text(mode.strengthLabel), findsOneWidget);
+      expect(tester.widget<Artwork>(find.byType(Artwork)).palette, initial);
+      await tester.tap(find.text('Secondary').first);
+      await tester.pumpAndSettle();
+      expect(tester.widget<Picker>(find.byType(Picker)).space, mode);
+    }
+    expect(changes, isEmpty);
   });
 }

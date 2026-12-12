@@ -9,6 +9,7 @@ import '../util/shuffle_color.dart';
 import 'contrast.dart';
 import 'palette.dart';
 import 'picker.dart';
+import 'picker_color.dart';
 import 'stage.dart';
 import 'templates.dart';
 
@@ -21,6 +22,70 @@ class const Studio({super.key}) extends StatefulWidget {
 
 class _StudioState() extends State<Studio> {
   ColorType selected = roles.first;
+  late PickerSpace space = _loadSpace();
+
+  PickerSpace _loadSpace() {
+    final saved = Hive.isBoxOpen('settings') ? Hive.box<dynamic>('settings').get('pickerSpace') : null;
+    return PickerSpace.values.firstWhere((mode) => mode.name == saved, orElse: () => PickerSpace.oklch);
+  }
+
+  Widget spaceMenu() => PopupMenuButton<PickerSpace>(
+    tooltip: 'Color space',
+    color: const Color(0xfffdfcf9),
+    surfaceTintColor: Colors.transparent,
+    shadowColor: Colors.black38,
+    elevation: 10,
+    offset: const Offset(-48, 0),
+    initialValue: space,
+    position: PopupMenuPosition.under,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(18),
+      side: const BorderSide(color: line),
+    ),
+    onSelected: (mode) {
+      setState(() => space = mode);
+      if (Hive.isBoxOpen('settings')) Hive.box<dynamic>('settings').put('pickerSpace', mode.name);
+    },
+    itemBuilder: (_) => [
+      for (final mode in PickerSpace.values)
+        PopupMenuItem(
+          value: mode,
+          height: 66,
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(mode.label, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+                    Text(mode.description, style: const TextStyle(fontSize: 12, color: muted)),
+                  ],
+                ),
+              ),
+              if (mode == space) const Icon(Icons.check_rounded, size: 18),
+            ],
+          ),
+        ),
+    ],
+    child: SizedBox(
+      height: 44,
+      child: Center(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          decoration: BoxDecoration(color: const Color(0xffeeede9), borderRadius: BorderRadius.circular(16)),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 4,
+            children: [
+              Text(space.label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+              const Icon(Icons.keyboard_arrow_down_rounded, size: 16),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
   Color? draft;
   Palette? templatePreview;
   ColorsCubit get cubit => context.read<ColorsCubit>();
@@ -266,6 +331,7 @@ class _StudioState() extends State<Studio> {
               child: Text(selected.name, style: heading),
             ),
           ),
+          spaceMenu(),
           if (selected != ColorType.Primary)
             IconButton(
               tooltip: cubit.state.locked[selected] == true
@@ -299,7 +365,7 @@ class _StudioState() extends State<Studio> {
         ],
       ),
       const SizedBox(height: 6),
-      Picker(colors[selected]!, (c) => setState(() => draft = c), commit, key: ValueKey(selected)),
+      Picker(colors[selected]!, (c) => setState(() => draft = c), commit, space: space, key: ValueKey(selected)),
       const SizedBox(height: 20),
       const Divider(height: 1, color: line),
       const SizedBox(height: 16),
@@ -320,7 +386,7 @@ class _StudioState() extends State<Studio> {
         ],
       ),
       const SizedBox(height: 8),
-      ContrastRows(templatePreview ?? colors, selected, commit),
+      ContrastRows(templatePreview ?? colors, selected, commit, space: space),
       const SizedBox(height: 14),
     ],
   );

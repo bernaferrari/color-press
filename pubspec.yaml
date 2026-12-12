@@ -30,6 +30,7 @@ dependencies:
   hive_flutter: ^1.1.0
   hsluv: ^1.3.0
   infinite_listview: ^1.1.0
+  material_color_utilities: ^0.13.0
   material_ui: ^1.13.0
   path_provider: ^2.1.6
   replay_bloc: ^0.3.2

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../util/constants.dart';
 import '../util/calculate_contrast.dart';
+import 'picker_color.dart';
 
 typedef Palette = Map<ColorType, Color>;
 const roles = [ColorType.Primary, ColorType.Secondary, ColorType.Background, ColorType.Surface];
@@ -32,15 +33,25 @@ String rating(double ratio) => switch (ratio) {
   _ => 'Low',
 };
 
-// Check actual 8-bit colors on both sides of the current lightness.
-Color? fitContrast(Color color, Color against, double target) {
-  final hsl = HSLColor.fromColor(color);
-  for (var i = 0; i <= 255; i++) {
-    for (final direction in [-1, 1]) {
-      final l = (hsl.lightness + direction * i / 255).clamp(0.0, 1.0);
-      final candidate = Color(hsl.withLightness(l).toColor().toARGB32());
-      if (calculateContrast(candidate, against) >= target) return candidate;
+// Search toward both endpoints. Keep a passing 8-bit swatch at each step
+// so rounding a borderline suggestion cannot put the export below target.
+Color? fitContrast(Color color, Color against, double target, {PickerSpace space = PickerSpace.oklch}) {
+  if (calculateContrast(color, against) >= target) return color;
+  final origin = PickerColor.fromColor(space, color);
+  PickerColor? best;
+  for (final end in [0.0, 100.0]) {
+    var pass = origin.withLevel(end);
+    if (calculateContrast(pass.rgb, against) < target) continue;
+    var fail = origin.level;
+    for (var i = 0; i < 14; i++) {
+      final mid = origin.withLevel((fail + pass.level) / 2);
+      if (calculateContrast(mid.rgb, against) >= target) {
+        pass = mid;
+      } else {
+        fail = mid.level;
+      }
     }
+    if (best == null || (pass.level - origin.level).abs() < (best.level - origin.level).abs()) best = pass;
   }
-  return null;
+  return best?.rgb;
 }

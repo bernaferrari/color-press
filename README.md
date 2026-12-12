@@ -6,7 +6,11 @@ Build a four-color palette and see how it works on a record sleeve, a poster, a 
 
 ## Work with a palette
 
-Select a swatch and turn the hue dial. Drag across either waveform to set saturation or lightness. Tab to a control and use the arrow keys for fine adjustments, or enter hex and RGB values directly. The preview and contrast samples update together. One drag counts as one change. Your last four colors stay on this device.
+Select a swatch and turn the hue dial. The picker starts in **OKLCH**. Open the color space menu beside the swatch name to switch to **HCT** for Material tone controls or **HSLuv** for relative saturation. Changing models keeps all four sRGB colors intact. The palette and your preferred model stay on this device.
+
+The upper slider runs from gray to the most chromatic sRGB color available at the selected hue and lightness. The lower slider shows how much chroma is available at each lightness or tone. Taller bars mean more room for color. As you drag through a narrow part of that range, the picker remembers the requested chroma and restores it where possible.
+
+Tab to a control and use the arrow keys for fine adjustments, or enter hex and RGB values directly. The preview and contrast samples update together. One drag counts as one change.
 
 - **Templates** builds light and dark Material 3 palettes from the selected swatch. Choose a style to preview it, then apply the whole palette or close to keep your colors. Primary and Secondary use their corresponding Material roles. Background and Surface use Material’s surface and on-surface colors for paper and ink.
 - **Curated** offers six starting palettes. Shuffle in the popover to try another combination, or press Space in the editor for an immediate shuffle.
@@ -16,6 +20,8 @@ Select a swatch and turn the hue dial. Drag across either waveform to set satura
 - **Preview** offers eight color vision simulations. They affect the artwork alone, so the exported values and contrast checks stay tied to your actual palette.
 - **Export** copies hex values, CSS variables or Flutter colors. More formats includes Android XML, Swift and Objective-C.
 - **Undo** with Cmd/Ctrl+Z. Add Shift to redo.
+
+The [OKLCH conversion](lib/studio/oklch_color.dart) is adapted from Chroma Folio under its [MIT license](third_party/chroma_folio/LICENSE).
 
 The menu beside Export opens the HSLuv and HSV library, templates, advanced comparisons and shuffle settings.
 

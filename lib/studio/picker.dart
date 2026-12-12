@@ -4,33 +4,39 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'palette.dart';
+import 'picker_color.dart';
 
 const mono = TextStyle(fontFamily: 'Mono', fontSize: 13, fontWeight: FontWeight.w500);
 const muted = Color(0xff69696e);
 const line = Color(0xffdfdfdf);
 
-class const Picker(final Color color, final ValueChanged<Color?> preview, final ValueChanged<Color> commit, {super.key})
-    extends StatefulWidget {
+class const Picker(
+  final Color color,
+  final ValueChanged<Color?> preview,
+  final ValueChanged<Color> commit, {
+  required final PickerSpace space,
+  super.key,
+}) extends StatefulWidget {
   @override
   State<Picker> createState() => _PickerState();
 }
 
 class _PickerState() extends State<Picker> {
-  late HSLColor hsl = HSLColor.fromColor(widget.color);
-  HSLColor? start;
+  late PickerColor point = PickerColor.fromColor(widget.space, widget.color);
+  PickerColor? start;
   _Channel? focused;
 
   @override
   void didUpdateWidget(Picker old) {
     super.didUpdateWidget(old);
-    if (widget.color.toARGB32() != hsl.toColor().toARGB32()) {
-      hsl = HSLColor.fromColor(widget.color);
+    if (old.space != widget.space || widget.color.toARGB32() != point.rgb.toARGB32()) {
+      point = PickerColor.fromColor(widget.space, widget.color);
     }
   }
 
-  void change(HSLColor next, {bool finish = false}) {
-    setState(() => hsl = next);
-    final color = Color(next.toColor().toARGB32());
+  void change(PickerColor next, {bool finish = false}) {
+    setState(() => point = next);
+    final color = next.rgb;
     if (finish) {
       start = null;
       widget.commit(color);
@@ -41,31 +47,31 @@ class _PickerState() extends State<Picker> {
 
   Widget control(_Channel channel) {
     final dial = channel == _Channel.hue;
-    final amount = channel.read(hsl);
+    final amount = channel.read(point);
     final step = dial ? 1 / 360 : 0.01;
     double adjusted(int direction) {
       final raw = amount + direction * step;
       return dial ? raw % 1 : raw.clamp(0.0, 1.0);
     }
 
-    void nudge(int direction) => change(channel.write(hsl, adjusted(direction)), finish: true);
+    void nudge(int direction) => change(channel.write(point, adjusted(direction)), finish: true);
 
     return LayoutBuilder(
       builder: (context, box) {
-        void move(Offset point, {bool finish = false}) {
-          final delta = point - box.biggest.center(Offset.zero);
+        void move(Offset position, {bool finish = false}) {
+          final delta = position - box.biggest.center(Offset.zero);
           if (dial && delta.distance < box.maxWidth * .12) return;
           final t = dial
               ? (delta.direction / (2 * math.pi) + .25) % 1
-              : ((point.dx - 6) / (box.maxWidth - 12)).clamp(0.0, 1.0);
-          change(channel.write(hsl, t), finish: finish);
+              : ((position.dx - 6) / (box.maxWidth - 12)).clamp(0.0, 1.0);
+          change(channel.write(point, t), finish: finish);
         }
 
         return Semantics(
-          label: channel.label,
-          value: channel.format(amount),
-          increasedValue: channel.format(adjusted(1)),
-          decreasedValue: channel.format(adjusted(-1)),
+          label: channel.label(widget.space),
+          value: channel.format(point, amount),
+          increasedValue: channel.format(point, adjusted(1)),
+          decreasedValue: channel.format(point, adjusted(-1)),
           slider: true,
           onIncrease: () => nudge(1),
           onDecrease: () => nudge(-1),
@@ -89,29 +95,29 @@ class _PickerState() extends State<Picker> {
                     behavior: HitTestBehavior.opaque,
                     onTapUp: (event) => move(event.localPosition, finish: true),
                     onPanStart: (event) {
-                      start = hsl;
+                      start = point;
                       move(event.localPosition);
                     },
                     onPanUpdate: (event) => move(event.localPosition),
-                    onPanEnd: (_) => change(hsl, finish: true),
+                    onPanEnd: (_) => change(point, finish: true),
                     onPanCancel: () {
                       if (start == null) return;
                       setState(() {
-                        hsl = start!;
+                        point = start!;
                         start = null;
                       });
                       widget.preview(null);
                     },
                     child: dial
                         ? CustomPaint(
-                            painter: _Dial(hsl),
+                            painter: _Dial(point),
                             child: Center(
                               child: ExcludeSemantics(
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Text(
-                                      channel.format(amount),
+                                      channel.format(point, amount),
                                       style: TextStyle(
                                         color: inkOn(widget.color),
                                         fontSize: box.maxWidth * .143,
@@ -141,19 +147,27 @@ class _PickerState() extends State<Picker> {
                                       child: FittedBox(
                                         fit: BoxFit.scaleDown,
                                         alignment: Alignment.centerLeft,
-                                        child: Text(
-                                          channel.label,
-                                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                                        child: Tooltip(
+                                          message: channel == _Channel.level
+                                              ? 'Taller bars mean more chroma fits in sRGB at this hue.'
+                                              : 'From gray to the most colorful sRGB shade at this hue and ${widget.space.levelLabel.toLowerCase()}.',
+                                          child: Text(
+                                            channel.label(widget.space),
+                                            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                                          ),
                                         ),
                                       ),
                                     ),
-                                    Text(channel.format(amount), style: mono.copyWith(fontSize: 12, color: muted)),
+                                    Text(
+                                      channel.format(point, amount),
+                                      style: mono.copyWith(fontSize: 12, color: muted),
+                                    ),
                                   ],
                                 ),
                               ),
                               const SizedBox(height: 5),
                               Expanded(
-                                child: SizedBox.expand(child: CustomPaint(painter: _Wave(channel, hsl))),
+                                child: SizedBox.expand(child: CustomPaint(painter: _Wave(channel, point))),
                               ),
                             ],
                           ),
@@ -190,8 +204,8 @@ class _PickerState() extends State<Picker> {
                       child: Column(
                         spacing: 16,
                         children: [
-                          Expanded(child: control(_Channel.saturation)),
-                          Expanded(child: control(_Channel.lightness)),
+                          Expanded(child: control(_Channel.strength)),
+                          Expanded(child: control(_Channel.level)),
                         ],
                       ),
                     ),
@@ -301,42 +315,51 @@ class _ValueState() extends State<_Value> {
   }
 }
 
-enum _Channel(final String label) {
-  hue('Hue'),
-  saturation('Saturation'),
-  lightness('Lightness');
+enum _Channel() {
+  hue,
+  strength,
+  level;
 
-  double read(HSLColor color) => switch (this) {
+  String label(PickerSpace space) => switch (this) {
+    hue => 'Hue',
+    strength => space.strengthLabel,
+    level => space.levelLabel,
+  };
+  double read(PickerColor color) => switch (this) {
     hue => color.hue / 360,
-    saturation => color.saturation,
-    lightness => color.lightness,
+    strength => color.fraction,
+    level => color.level / 100,
   };
-  HSLColor write(HSLColor color, double t) => switch (this) {
+  PickerColor write(PickerColor color, double t) => switch (this) {
     hue => color.withHue(t * 360),
-    saturation => color.withSaturation(t),
-    lightness => color.withLightness(t),
+    strength => color.withFraction(t),
+    level => color.withLevel(t * 100),
   };
-  String format(double t) => this == hue ? '${(360 * t).round() % 360}°' : '${(100 * t).round()}%';
+  String format(PickerColor color, double t) => switch (this) {
+    hue => '${(360 * t).round() % 360}°',
+    strength => color.formatStrength(t),
+    level => '${(100 * t).toStringAsFixed(1)}${color.space == PickerSpace.hct ? '' : '%'}',
+  };
 }
 
-class _Dial(final HSLColor color) extends CustomPainter {
+class _Dial(final PickerColor color) extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final center = size.center(Offset.zero);
     final r = size.shortestSide / 2 - 4;
     canvas.translate(center.dx, center.dy);
     final stroke = Paint()..strokeCap = StrokeCap.round;
-    const count = 84;
+    final count = color.space.ring.length;
     canvas.save();
     for (var i = 0; i < count; i++) {
       stroke
-        ..color = HSLColor.fromAHSL(1, i * 360 / count, .9, .55).toColor()
+        ..color = color.space.ring[i]
         ..strokeWidth = r * .045;
       canvas.drawLine(Offset(0, -r * .70), Offset(0, -r * (i % 7 == 0 ? 1 : .96)), stroke);
       canvas.rotate(2 * math.pi / count);
     }
     canvas.restore();
-    canvas.drawCircle(Offset.zero, r * .61, Paint()..color = color.toColor());
+    canvas.drawCircle(Offset.zero, r * .61, Paint()..color = color.rgb);
     canvas.drawCircle(
       Offset.zero,
       r * .61,
@@ -350,7 +373,7 @@ class _Dial(final HSLColor color) extends CustomPainter {
       Radius.circular(r * .08),
     );
     canvas.drawShadow(Path()..addRRect(marker), Colors.black54, 3, true);
-    canvas.drawRRect(marker, Paint()..color = HSLColor.fromAHSL(1, color.hue, .9, .55).toColor());
+    canvas.drawRRect(marker, Paint()..color = color.space.ringColor(color.hue));
     canvas.drawRRect(
       marker,
       Paint()
@@ -370,23 +393,26 @@ class _Dial(final HSLColor color) extends CustomPainter {
   bool shouldRepaint(_Dial old) => color != old.color;
 }
 
-class _Wave(final _Channel channel, final HSLColor color) extends CustomPainter {
+class _Wave(final _Channel channel, final PickerColor color) extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final value = channel.read(color);
     final width = size.width - 12;
     final count = (width / 7).round();
     final half = size.height / 2;
-    for (var i = 0; i <= count; i++) {
+    final samples = [for (var i = 0; i <= count; i++) channel.write(color, i / count)];
+    final peak = channel == _Channel.level ? samples.map((p) => p.maxChroma).reduce(math.max) : 1.0;
+    for (final (i, sample) in samples.indexed) {
       final t = i / count;
-      final distance = (t - value).abs();
-      final rise = math.exp(-distance * distance * 32);
-      final height = (.24 + .55 * rise + .11 * math.sin(4 * math.pi * t).abs()) * size.height;
+      // The level envelope is the gamut boundary at this hue. The upper
+      // control runs from neutral to the current slice of that envelope.
+      final ratio = channel == _Channel.level ? sample.maxChroma / peak : t;
+      final height = (.16 + .73 * ratio) * size.height;
       final bar = RRect.fromRectAndRadius(
         Rect.fromCenter(center: Offset(6 + width * t, half), width: width / count - 1.6, height: height),
         const Radius.circular(5),
       );
-      final shade = channel.write(color, t).toColor();
+      final shade = sample.rgb;
       canvas.drawRRect(bar, Paint()..color = shade);
       if (shade.computeLuminance() > .7) {
         canvas.drawRRect(
@@ -402,7 +428,7 @@ class _Wave(final _Channel channel, final HSLColor color) extends CustomPainter 
       const Radius.circular(8),
     );
     canvas.drawShadow(Path()..addRRect(needle), Colors.black45, 2, true);
-    canvas.drawRRect(needle, Paint()..color = color.toColor());
+    canvas.drawRRect(needle, Paint()..color = color.rgb);
     canvas.drawRRect(
       needle,
       Paint()
