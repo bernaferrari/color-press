@@ -84,6 +84,71 @@ void main() {
       expect(calculateContrast(colors[roles[2]]!, colors[roles[3]]!), greaterThanOrEqualTo(4.5));
     }
   });
+  testWidgets('OKLCH chroma survives black and white across the mixer and swatches', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1280, 920);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(BoxedApp(palette(editions.first)));
+    await tester.pumpAndSettle();
+    Future<void> tap(Finder finder) async {
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
+    await tap(find.byTooltip('Color space'));
+    await tap(find.text('OKLCH'));
+    final chroma = find.bySemanticsLabel('Chroma');
+    await tap(chroma);
+    final hue = tester.getSemantics(find.bySemanticsLabel('Hue')).value;
+    for (final white in [true, false]) {
+      await tap(find.text('Secondary').last);
+      final lightness = tester.getRect(find.byType(Slider).last);
+      await tester.dragFrom(lightness.center, Offset(white ? 250 : -250, 0));
+      await tester.pumpAndSettle();
+      await tap(find.text(white ? 'Apply #FFFFFF' : 'Apply #000000'));
+      expect(tester.getSemantics(chroma).value, '50%');
+      await tap(find.text('Secondary').first);
+      await tap(find.text('Primary').first);
+      expect(tester.getSemantics(chroma).value, '50%');
+      expect(tester.getSemantics(find.bySemanticsLabel('Hue')).value, hue);
+      await tap(find.text('Secondary').last);
+      expect(tester.widget<Slider>(find.byType(Slider).at(1)).value, closeTo(.5, .001));
+      await tap(find.byType(CloseButton));
+      await tap(find.bySemanticsLabel('Lightness'));
+      expect(tester.getSemantics(chroma).value, '50%');
+    }
+  });
+
+  testWidgets('contrast strips preview edits, reset and cancel at phone width', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 800);
+    addTearDown(tester.view.reset);
+    final changes = <Palette>[];
+    await tester.pumpWidget(BoxedApp(palette(editions.first), onSave: changes.add));
+    await tester.pumpAndSettle();
+    final row = find.text('Secondary').last;
+    await tester.ensureVisible(row);
+    await tester.pumpAndSettle();
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    expect(find.byType(Slider), findsNWidgets(3));
+    for (var i = 0; i < 3; i++) {
+      final slider = find.byType(Slider).at(i);
+      await tester.drag(slider, const Offset(-70, 0));
+      await tester.pumpAndSettle();
+      expect(find.text('Apply #304BEB'), findsNothing);
+      await tester.tap(find.text('Reset'));
+      await tester.pumpAndSettle();
+      expect(find.text('Apply #304BEB'), findsOneWidget);
+    }
+    await tester.tap(find.byType(Slider).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(CloseButton));
+    await tester.pumpAndSettle();
+    expect(changes, isEmpty);
+    expect(find.byType(Slider), findsNothing);
+  });
+
   testWidgets('apply a contrast correction and simulate vision without editing the export', (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(1280, 900);
@@ -93,7 +158,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Secondary').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.textContaining('Use #').first);
+    final fix = fitContrast(Color(editions.first.first), Color(editions.first[1]), 3)!;
+    await tester.tap(find.text('AA large').first);
+    await tester.pumpAndSettle();
+    expect(changes, isEmpty);
+    await tester.tap(find.text('Apply #${hex(fix)}'));
     await tester.pumpAndSettle();
     expect(calculateContrast(changes.single[roles.first]!, changes.single[roles[1]]!), greaterThanOrEqualTo(3));
     await tester.tap(find.text('Preview'));
@@ -144,7 +213,11 @@ void main() {
     final changes = <Palette>[];
     await tester.pumpWidget(BoxedApp(palette(editions.first), onSave: changes.add));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Previous design'));
+    for (final direction in ['Previous', 'Next', 'Previous']) {
+      await tester.tap(find.byTooltip('$direction design'));
+      await tester.pump();
+      expect(find.byType(Artwork), findsOneWidget);
+    }
     await tester.pumpAndSettle();
     await tester.tap(find.text('Shop'));
     await tester.pumpAndSettle();
@@ -182,7 +255,7 @@ void main() {
     expect(changes, isEmpty);
     await tester.tap(find.bySemanticsLabel('Chroma'));
     await tester.pumpAndSettle();
-    final color = PickerColor.fromColor(PickerSpace.oklch, changes.single[roles.first]!);
+    final color = PickerColor.fromColor(PickerSpace.hct, changes.single[roles.first]!);
     expect(color.hue, closeTo(90, 1));
     expect(color.fraction, closeTo(.5, .02));
   });
@@ -195,7 +268,7 @@ void main() {
     await tester.pumpWidget(BoxedApp(palette(editions.first), onSave: changes.add));
     await tester.pumpAndSettle();
     final track = tester.getRect(find.bySemanticsLabel('Chroma'));
-    final start = PickerColor.fromColor(PickerSpace.oklch, Color(editions.first.first));
+    final start = PickerColor.fromColor(PickerSpace.hct, Color(editions.first.first));
     for (final (position, fraction) in [
       (track.centerLeft + const Offset(1, 0), 0.0),
       (track.center, .5),
@@ -207,20 +280,32 @@ void main() {
     }
   });
 
-  testWidgets('both ends of the lightness track stay reachable on a narrow screen', (tester) async {
+  testWidgets('both ends of the tone track stay reachable on a narrow screen', (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(320, 850);
     addTearDown(tester.view.reset);
     final changes = <Palette>[];
     await tester.pumpWidget(BoxedApp(palette(editions.first), onSave: changes.add));
     await tester.pumpAndSettle();
-    final track = tester.getRect(find.bySemanticsLabel('Lightness'));
+    final chroma = find.bySemanticsLabel('Chroma');
+    await tester.tap(chroma);
+    await tester.pumpAndSettle();
+    final track = tester.getRect(find.bySemanticsLabel('Tone'));
     await tester.tapAt(track.centerLeft + const Offset(1, 0));
     await tester.pumpAndSettle();
     expect(hex(changes.last[roles.first]!), '000000');
     await tester.tapAt(track.centerRight - const Offset(1, 0));
     await tester.pumpAndSettle();
     expect(hex(changes.last[roles.first]!), 'FFFFFF');
+    expect(tester.getSemantics(chroma).value, '50%');
+    final dial = tester.getRect(find.bySemanticsLabel('Hue'));
+    await tester.tapAt(dial.centerRight - const Offset(12, 0));
+    await tester.pumpAndSettle();
+    expect(tester.getSemantics(chroma).value, '50%');
+    await tester.tapAt(track.center);
+    await tester.pumpAndSettle();
+    expect(tester.getSemantics(chroma).value, '50%');
+    expect(hex(changes.last[roles.first]!), hex(PickerColor(PickerSpace.hct, 90, 0, 50).withFraction(.5).rgb));
   });
 
   for (final space in PickerSpace.values) {
@@ -232,7 +317,14 @@ void main() {
         MaterialApp(
           home: Material(
             child: Center(
-              child: SizedBox(width: 360, child: Picker(initial, previews.add, commits.add, space: space)),
+              child: SizedBox(
+                width: 360,
+                child: Picker(
+                  PickerColor.fromColor(space, initial),
+                  (p) => previews.add(p?.rgb),
+                  (p) => commits.add(p.rgb),
+                ),
+              ),
             ),
           ),
         ),
@@ -274,20 +366,61 @@ void main() {
   });
 
   for (final space in PickerSpace.values) {
+    test('${space.label} preserves relative chroma across hues and levels', () {
+      final base = PickerColor.fromColor(space, const Color(0xff304beb)).withFraction(.63);
+      final turned = base.withHue(115);
+      expect(turned.fraction, .63);
+      expect(turned.level, base.level);
+      expect(turned.requested, closeTo(turned.maximum * .63, 1e-9));
+      for (final end in [0.0, 100.0]) {
+        final endpoint = turned.withLevel(end);
+        expect(endpoint.fraction, .63);
+        expect(endpoint.withHue(240).withLevel(55).fraction, .63);
+        expect(endpoint.withFraction(.8).withLevel(55).fraction, .8);
+      }
+    });
+
     test('${space.label} handles the gamut endpoints without losing hue', () {
       final base = PickerColor.fromColor(space, const Color(0xff304beb));
       expect(base.withLevel(0).rgb.toARGB32(), 0xff000000);
-      expect(base.withLevel(100).rgb.toARGB32(), 0xffffffff);
+      if (space == PickerSpace.hsv) {
+        expect(base.withLevel(100).rgb.toARGB32(), isNot(0xffffffff));
+        expect(base.withLevel(100).withFraction(0).rgb.toARGB32(), 0xffffffff);
+      } else {
+        expect(base.withLevel(100).rgb.toARGB32(), 0xffffffff);
+      }
       expect(base.withLevel(0).withLevel(base.level).rgb.toARGB32(), base.rgb.toARGB32());
       expect(base.withLevel(100).withHue(170).withLevel(55).hue, 170);
       for (final l in [10.0, 35.0, 75.0, 95.0]) {
         final sample = base.withLevel(l).withFraction(1);
         expect(sample.fraction, 1);
-        expect(sample.maxChroma, greaterThan(0));
+        expect(sample.maximum, greaterThan(0));
         expect(sample.rgb.toARGB32() >> 24, 255);
       }
     });
   }
+
+  testWidgets('RGB input follows the swatch without changing the HCT picker', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 880);
+    addTearDown(tester.view.reset);
+    final changes = <Palette>[];
+    await tester.pumpWidget(BoxedApp(palette(editions.first), onSave: changes.add));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Input format'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('RGB'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Secondary').first);
+    await tester.pumpAndSettle();
+    expect(changes, isEmpty);
+    expect(find.byType(TextField), findsNWidgets(3));
+    expect(tester.widget<Picker>(find.byType(Picker)).space, PickerSpace.hct);
+    await tester.enterText(find.byType(TextField).first, '128');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(hex(changes.single[roles[1]]!), '805935');
+  });
 
   testWidgets('changing color space never edits the palette and follows swatch selection', (tester) async {
     tester.view.devicePixelRatio = 1;
@@ -297,8 +430,8 @@ void main() {
     final initial = palette(editions.first);
     await tester.pumpWidget(BoxedApp(initial, onSave: changes.add));
     await tester.pumpAndSettle();
-    expect(find.text('OKLCH'), findsOneWidget);
-    for (final mode in [PickerSpace.hct, PickerSpace.hsluv, PickerSpace.oklch]) {
+    expect(find.text('HCT'), findsOneWidget);
+    for (final mode in [PickerSpace.oklch, PickerSpace.hsluv, PickerSpace.hsv, PickerSpace.hsl, PickerSpace.hct]) {
       await tester.tap(find.byTooltip('Color space'));
       await tester.pumpAndSettle();
       await tester.tap(find.text(mode.label));

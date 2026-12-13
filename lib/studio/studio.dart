@@ -26,7 +26,7 @@ class _StudioState() extends State<Studio> {
 
   PickerSpace _loadSpace() {
     final saved = Hive.isBoxOpen('settings') ? Hive.box<dynamic>('settings').get('pickerSpace') : null;
-    return PickerSpace.values.firstWhere((mode) => mode.name == saved, orElse: () => PickerSpace.oklch);
+    return PickerSpace.values.firstWhere((mode) => mode.name == saved, orElse: () => PickerSpace.hct);
   }
 
   Widget spaceMenu() => PopupMenuButton<PickerSpace>(
@@ -86,12 +86,24 @@ class _StudioState() extends State<Studio> {
       ),
     ),
   );
-  Color? draft;
+  PickerColor? draft;
+  final selections = <ColorType, PickerColor>{};
+
+  PickerColor selectionFor(Color color) {
+    final saved = draft ?? selections[selected];
+    if (saved != null && saved.space == space && saved.rgb.toARGB32() == color.toARGB32()) return saved;
+    return PickerColor.fromColor(space, color);
+  }
+
   Palette? templatePreview;
   ColorsCubit get cubit => context.read<ColorsCubit>();
-  Palette get colors => draft == null ? cubit.state.rgbColors : cubit.previewColor(selected, draft!);
-  void commit(Color color) {
-    setState(() => draft = null);
+  Palette get colors => draft == null ? cubit.state.rgbColors : cubit.previewColor(selected, draft!.rgb);
+  void commit(PickerColor point) {
+    final color = point.rgb;
+    setState(() {
+      selections[selected] = point;
+      draft = null;
+    });
     if (color != cubit.state.rgbColors[selected]) cubit.updateColor(selected: selected, rgbColor: color);
   }
 
@@ -365,7 +377,7 @@ class _StudioState() extends State<Studio> {
         ],
       ),
       const SizedBox(height: 6),
-      Picker(colors[selected]!, (c) => setState(() => draft = c), commit, space: space, key: ValueKey(selected)),
+      Picker(selectionFor(colors[selected]!), (c) => setState(() => draft = c), commit, key: ValueKey(selected)),
       const SizedBox(height: 20),
       const Divider(height: 1, color: line),
       const SizedBox(height: 16),
@@ -386,7 +398,12 @@ class _StudioState() extends State<Studio> {
         ],
       ),
       const SizedBox(height: 8),
-      ContrastRows(templatePreview ?? colors, selected, commit, space: space),
+      ContrastRows(
+        templatePreview ?? colors,
+        selected,
+        commit,
+        point: selectionFor((templatePreview ?? colors)[selected]!),
+      ),
       const SizedBox(height: 14),
     ],
   );

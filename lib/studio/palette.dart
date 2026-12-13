@@ -35,16 +35,16 @@ String rating(double ratio) => switch (ratio) {
 
 // Search toward both endpoints. Keep a passing 8-bit swatch at each step
 // so rounding a borderline suggestion cannot put the export below target.
-Color? fitContrast(Color color, Color against, double target, {PickerSpace space = PickerSpace.oklch}) {
+Color? fitContrast(Color color, Color against, double target, {PickerSpace space = PickerSpace.hct}) {
   if (calculateContrast(color, against) >= target) return color;
   final origin = PickerColor.fromColor(space, color);
   PickerColor? best;
   for (final end in [0.0, 100.0]) {
-    var pass = origin.withLevel(end);
+    var pass = origin.withAbsoluteChromaAtLevel(end);
     if (calculateContrast(pass.rgb, against) < target) continue;
     var fail = origin.level;
     for (var i = 0; i < 14; i++) {
-      final mid = origin.withLevel((fail + pass.level) / 2);
+      final mid = origin.withAbsoluteChromaAtLevel((fail + pass.level) / 2);
       if (calculateContrast(mid.rgb, against) >= target) {
         pass = mid;
       } else {
@@ -52,6 +52,22 @@ Color? fitContrast(Color color, Color against, double target, {PickerSpace space
       }
     }
     if (best == null || (pass.level - origin.level).abs() < (best.level - origin.level).abs()) best = pass;
+  }
+  // Full HSV value can still be dark. Continue toward white at full value.
+  if (best == null && space == PickerSpace.hsv) {
+    final bright = origin.withLevel(100);
+    var pass = bright.withFraction(0);
+    if (calculateContrast(pass.rgb, against) < target) return null;
+    var fail = bright.fraction;
+    for (var i = 0; i < 14; i++) {
+      final mid = bright.withFraction((pass.fraction + fail) / 2);
+      if (calculateContrast(mid.rgb, against) >= target) {
+        pass = mid;
+      } else {
+        fail = mid.fraction;
+      }
+    }
+    return pass.rgb;
   }
   return best?.rgb;
 }

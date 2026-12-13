@@ -117,9 +117,10 @@ class _StageState() extends State<Stage> {
                   padding: EdgeInsets.symmetric(horizontal: compact ? 22 : 44, vertical: compact ? 8 : 26),
                   child: SizedBox.expand(
                     child: AnimatedSwitcher(
+                      key: ValueKey(release),
                       duration: const Duration(milliseconds: 220),
                       child: SizedBox.expand(
-                        key: ValueKey((scene, release)),
+                        key: ValueKey(scene),
                         child: Artwork(displayed, scene, release: release),
                       ),
                     ),

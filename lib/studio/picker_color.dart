@@ -1,6 +1,6 @@
-import 'dart:math' as math;
 import 'dart:ui';
 
+import 'package:flutter/painting.dart' show HSVColor, HSLColor;
 import 'package:hsluv/hsluv.dart';
 import 'package:material_color_utilities/hct/hct.dart';
 
@@ -9,17 +9,24 @@ import 'oklch_color.dart';
 enum PickerSpace(final String label, final String description) {
   oklch('OKLCH', 'Oklab lightness and chroma'),
   hct('HCT', 'Material hue, chroma and tone'),
-  hsluv('HSLuv', 'Saturation relative to the gamut');
+  hsluv('HSLuv', 'Saturation relative to the gamut'),
+  hsv('HSV', 'Hue, saturation and value'),
+  hsl('HSL', 'Hue, saturation and lightness');
 
-  String get strengthLabel => this == hsluv ? 'Saturation' : 'Chroma';
-  String get levelLabel => this == hct ? 'Tone' : 'Lightness';
+  String get strengthLabel => usesSaturation ? 'Saturation' : 'Chroma';
+  bool get usesSaturation => this == hsluv || this == hsv || this == hsl;
+  String get levelLabel => switch (this) {
+    hct => 'Tone',
+    hsv => 'Value',
+    _ => 'Lightness',
+  };
 
   double limit(double hue, double level) {
-    if (level <= 0 || level >= 100) return 0;
+    if (!usesSaturation && (level <= 0 || level >= 100)) return 0;
     return switch (this) {
       oklch => OklchColor.maxChromaForLH(level, hue),
       hct => Hct.from(hue, 150, level).chroma,
-      hsluv => Hsluv.maxChromaForLH(level, hue),
+      hsluv || hsv || hsl => 100,
     };
   }
 
@@ -27,6 +34,7 @@ enum PickerSpace(final String label, final String description) {
   Color ringColor(double hue) => switch (this) {
     oklch => OklchColor(hue: hue, lightness: 68, chroma: .32).toColor(),
     hct => Color(Hct.from(hue, 150, 62).toInt()),
+    hsv || hsl => HSVColor.fromAHSV(1, hue, 1, 1).toColor(),
     hsluv => HSLuvColor.fromHSL(hue, 100, 62).toColor(),
   };
 
@@ -42,6 +50,7 @@ class PickerColor(
   final double requested,
   final double level, {
   final Color? source,
+  final double? _fraction,
 }) {
   factory fromColor(PickerSpace space, Color color) {
     final neutral = color.r == color.g && color.g == color.b;
@@ -54,35 +63,51 @@ class PickerColor(
       case .hct:
         final c = Hct.fromInt(color.toARGB32());
         return coordinates(c.hue, c.chroma, c.tone);
+      case .hsv:
+        final c = HSVColor.fromColor(color);
+        return coordinates(c.hue, c.saturation * 100, c.value * 100);
+      case .hsl:
+        final c = HSLColor.fromColor(color);
+        return coordinates(c.hue, c.saturation * 100, c.lightness * 100);
       case .hsluv:
         final c = HSLuvColor.fromRawColor(color);
         return coordinates(c.hue, c.saturation, c.lightness);
     }
   }
 
-  late final double maxChroma = space.limit(hue, level);
-  late final double maximum = space == PickerSpace.hsluv ? 100 : maxChroma;
-  double get strength => math.min(requested, maximum);
-  double get fraction => maximum == 0 ? 0 : strength / maximum;
-  PickerColor withHue(double degrees) => PickerColor(space, degrees % 360, requested, level);
-  PickerColor withLevel(double value) => PickerColor(space, hue, requested, value.clamp(0.0, 100.0));
-  PickerColor withFraction(double value) => PickerColor(space, hue, maximum * value.clamp(0.0, 1.0), level);
+  late final double maximum = space.limit(hue, level);
+  // Keep the horizontal coordinate even when the entire row is black or white.
+  late final double fraction = _fraction ?? (maximum == 0 ? 0.0 : (requested / maximum).clamp(0.0, 1.0));
+
+  PickerColor withHue(double degrees) => PickerColor(space, degrees % 360, 0, level).withFraction(fraction);
+  PickerColor withLevel(double value) => PickerColor(space, hue, 0, value.clamp(0.0, 100.0)).withFraction(fraction);
+  PickerColor withFraction(double value) {
+    final x = value.clamp(0.0, 1.0);
+    return PickerColor(space, hue, maximum * x, level, fraction: x);
+  }
+
+  // RGB endpoints have no recoverable hue or chroma. HSV white is different:
+  // it requires zero saturation, even at full value.
+  PickerColor withRgb(Color color) => switch (color.toARGB32()) {
+    0xff000000 => withLevel(0),
+    0xffffffff when space != PickerSpace.hsv => withLevel(100),
+    _ => PickerColor.fromColor(space, color),
+  };
+
+  // Contrast suggestions vary lightness while retaining the original chroma.
+  PickerColor withAbsoluteChromaAtLevel(double value) => PickerColor(space, hue, requested, value);
 
   late final Color rgb = source ?? _render();
   Color _render() {
     if (level <= 0) return const Color(0xff000000);
-    if (level >= 100) return const Color(0xffffffff);
+    if (level >= 100 && space != PickerSpace.hsv) return const Color(0xffffffff);
     final argb = switch (space) {
       .oklch => OklchColor(hue: hue, chroma: requested, lightness: level).toColor().toARGB32(),
       .hct => Hct.from(hue, requested, level).toInt(),
+      .hsv => HSVColor.fromAHSV(1, hue, requested / 100, level / 100).toColor().toARGB32(),
+      .hsl => HSLColor.fromAHSL(1, hue, requested / 100, level / 100).toColor().toARGB32(),
       .hsluv => HSLuvColor.fromHSL(hue, requested, level).toColor().toARGB32(),
     };
     return Color(argb);
   }
-
-  String formatStrength(double fraction) => switch (space) {
-    .oklch => (maximum * fraction).toStringAsFixed(3),
-    .hct => (maximum * fraction).toStringAsFixed(1),
-    .hsluv => '${(fraction * 100).round()}%',
-  };
 }

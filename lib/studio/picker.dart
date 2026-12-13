@@ -11,24 +11,26 @@ const muted = Color(0xff69696e);
 const line = Color(0xffdfdfdf);
 
 class const Picker(
-  final Color color,
-  final ValueChanged<Color?> preview,
-  final ValueChanged<Color> commit, {
-  required final PickerSpace space,
+  final PickerColor selection,
+  final ValueChanged<PickerColor?> preview,
+  final ValueChanged<PickerColor> commit, {
   super.key,
 }) extends StatefulWidget {
+  Color get color => selection.rgb;
+  PickerSpace get space => selection.space;
+
   @override
   State<Picker> createState() => _PickerState();
 }
 
 class _PickerState() extends State<Picker> {
-  late PickerColor point = PickerColor.fromColor(widget.space, widget.color);
+  late PickerColor point = widget.selection;
+  static const _formatKey = 'picker.showRgb';
+  late bool showRgb = PageStorage.maybeOf(context)?.readState(context, identifier: _formatKey) == true;
   PickerColor? start;
-  _Channel? focused;
-  _Channel? dragging;
+  PickerChannel? focused;
+  PickerChannel? dragging;
   _InkGrid? _screen;
-  double? fieldFraction;
-  double? endpointFraction;
   Offset? dragOrigin;
   bool? verticalDrag;
 
@@ -38,7 +40,6 @@ class _PickerState() extends State<Picker> {
       point = start!;
       start = null;
       dragging = null;
-      fieldFraction = null;
     });
     widget.preview(null);
   }
@@ -54,9 +55,6 @@ class _PickerState() extends State<Picker> {
         final area = screen.area;
         final level = 100 * (1 - (position.dy - area.top) / area.height);
         final fraction = ((position.dx - area.left) / area.width).clamp(0.0, 1.0);
-        // At pure white and black, chroma is zero everywhere on the row.
-        // Keep the chosen position even when the RGB value cannot encode it.
-        fieldFraction = fraction;
         change(point.withLevel(level).withFraction(fraction), finish: finish);
       }
 
@@ -76,13 +74,10 @@ class _PickerState() extends State<Picker> {
           onPanEnd: (_) => change(point, finish: true),
           onPanCancel: cancelDrag,
           child: TweenAnimationBuilder<double>(
-            tween: Tween(end: fieldFraction != null ? 1.0 : 0.0),
+            tween: Tween(end: start != null && dragging == null ? 1.0 : 0.0),
             duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 140),
             curve: Curves.easeOutCubic,
-            builder: (_, press, _) => CustomPaint(
-              painter: _Field(screen, point, fieldFraction ?? endpointFraction ?? point.fraction, press),
-              size: box.biggest,
-            ),
+            builder: (_, press, _) => CustomPaint(painter: _Field(screen, point, press), size: box.biggest),
           ),
         ),
       );
@@ -92,28 +87,22 @@ class _PickerState() extends State<Picker> {
   @override
   void didUpdateWidget(Picker old) {
     super.didUpdateWidget(old);
-    if (old.space != widget.space || widget.color.toARGB32() != point.rgb.toARGB32()) {
-      endpointFraction = null;
-      point = PickerColor.fromColor(widget.space, widget.color);
-    }
+    point = widget.selection;
   }
 
   void change(PickerColor next, {bool finish = false}) {
     setState(() => point = next);
-    final color = next.rgb;
     if (finish) {
-      endpointFraction = next.level == 0 || next.level == 100 ? fieldFraction : null;
       dragging = null;
-      fieldFraction = null;
       start = null;
-      widget.commit(color);
+      widget.commit(next);
     } else {
-      widget.preview(color);
+      widget.preview(next);
     }
   }
 
-  Widget control(_Channel channel) {
-    final dial = channel == _Channel.hue;
+  Widget control(PickerChannel channel) {
+    final dial = channel == PickerChannel.hue;
     final amount = channel.read(point);
     final step = dial ? 1 / 360 : 0.01;
     double adjusted(int direction) {
@@ -131,7 +120,7 @@ class _PickerState() extends State<Picker> {
           if (!dial && !finish && dragOrigin != null && start != null) {
             final shift = position - dragOrigin!;
             if (shift == Offset.zero) return;
-            verticalDrag ??= channel == _Channel.level && shift.dy.abs() > shift.dx.abs();
+            verticalDrag ??= channel == PickerChannel.level && shift.dy.abs() > shift.dx.abs();
             final motion = verticalDrag! ? -shift.dy : shift.dx;
             final t = (channel.read(start!) + motion / 160).clamp(0.0, 1.0);
             change(channel.write(point, t));
@@ -220,7 +209,7 @@ class _PickerState() extends State<Picker> {
                                       mainAxisAlignment: MainAxisAlignment.center,
                                       children: [
                                         Icon(
-                                          channel == _Channel.level
+                                          channel == PickerChannel.level
                                               ? Icons.swap_vert_rounded
                                               : Icons.swap_horiz_rounded,
                                           color: muted,
@@ -277,7 +266,7 @@ class _PickerState() extends State<Picker> {
               height: diameter,
               child: Row(
                 children: [
-                  SizedBox.square(dimension: diameter, child: control(_Channel.hue)),
+                  SizedBox.square(dimension: diameter, child: control(PickerChannel.hue)),
                   SizedBox(width: box.maxWidth * .06),
                   Expanded(
                     child: Column(
@@ -288,9 +277,9 @@ class _PickerState() extends State<Picker> {
                           height: 44,
                           child: Row(
                             children: [
-                              Expanded(child: control(_Channel.strength)),
+                              Expanded(child: control(PickerChannel.strength)),
                               Container(width: 1, height: 24, color: line),
-                              Expanded(child: control(_Channel.level)),
+                              Expanded(child: control(PickerChannel.level)),
                             ],
                           ),
                         ),
@@ -306,26 +295,49 @@ class _PickerState() extends State<Picker> {
         Row(
           spacing: 7,
           children: [
-            Expanded(
-              flex: 17,
-              child: _Value('#', hex(widget.color), (v) {
-                final color = parseHex(v);
-                if (color == null) return false;
-                widget.commit(color);
-                return true;
-              }),
+            PopupMenuButton<bool>(
+              tooltip: 'Input format',
+              initialValue: showRgb,
+              position: PopupMenuPosition.under,
+              onSelected: (value) {
+                PageStorage.maybeOf(context)?.writeState(context, value, identifier: _formatKey);
+                setState(() => showRgb = value);
+              },
+              itemBuilder: (_) => const [
+                PopupMenuItem(value: false, child: Text('Hex')),
+                PopupMenuItem(value: true, child: Text('RGB')),
+              ],
+              child: SizedBox(
+                height: 44,
+                child: Row(
+                  children: [
+                    Text(showRgb ? 'RGB' : 'Hex', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                    const Icon(Icons.expand_more_rounded, size: 17),
+                  ],
+                ),
+              ),
             ),
-            for (final (i, name) in ['R', 'G', 'B'].indexed)
+            if (!showRgb) ...[
               Expanded(
-                flex: 10,
-                child: _Value(name, '${argb >> (16 - i * 8) & 255}', (v) {
-                  final channel = int.tryParse(v);
-                  if (channel == null || channel < 0 || channel > 255) return false;
-                  final shift = 16 - i * 8;
-                  widget.commit(Color((argb & ~(255 << shift)) | (channel << shift)));
+                child: _Value('#', hex(widget.color), (v) {
+                  final color = parseHex(v);
+                  if (color == null) return false;
+                  widget.commit(point.withRgb(color));
                   return true;
                 }),
               ),
+            ] else
+              for (final (i, name) in ['R', 'G', 'B'].indexed)
+                Expanded(
+                  flex: 10,
+                  child: _Value(name, '${argb >> (16 - i * 8) & 255}', (v) {
+                    final channel = int.tryParse(v);
+                    if (channel == null || channel < 0 || channel > 255) return false;
+                    final shift = 16 - i * 8;
+                    widget.commit(point.withRgb(Color((argb & ~(255 << shift)) | (channel << shift))));
+                    return true;
+                  }),
+                ),
           ],
         ),
       ],
@@ -391,7 +403,7 @@ class _ValueState() extends State<_Value> {
         isDense: true,
         prefixText: '${widget.name} ',
         prefixStyle: mono.copyWith(color: muted),
-        contentPadding: const EdgeInsets.symmetric(vertical: 14, horizontal: 9),
+        contentPadding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
           borderSide: const BorderSide(color: line),
@@ -402,7 +414,7 @@ class _ValueState() extends State<_Value> {
   }
 }
 
-enum _Channel() {
+enum PickerChannel() {
   hue,
   strength,
   level;
@@ -424,7 +436,7 @@ enum _Channel() {
   };
   String format(PickerColor color, double t) => switch (this) {
     hue => '${_degrees(360 * t)}°',
-    strength => color.formatStrength(t),
+    strength => '${(100 * t).round()}%',
     level => '${(100 * t).toStringAsFixed(1)}${color.space == PickerSpace.hct ? '' : '%'}',
   };
 }
@@ -542,12 +554,11 @@ class _InkGrid(final PickerSpace space, final double hue, final Size size) {
   }
 }
 
-class _Field(final _InkGrid screen, final PickerColor color, final double fraction, final double press)
-    extends CustomPainter {
+class _Field(final _InkGrid screen, final PickerColor color, final double press) extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final area = screen.area;
-    final position = Offset(area.left + area.width * fraction, area.bottom - area.height * color.level / 100);
+    final position = Offset(area.left + area.width * color.fraction, area.bottom - area.height * color.level / 100);
     final ink = Paint();
     final edge = Paint()
       ..style = PaintingStyle.stroke
@@ -573,6 +584,5 @@ class _Field(final _InkGrid screen, final PickerColor color, final double fracti
   }
 
   @override
-  bool shouldRepaint(_Field old) =>
-      old.screen != screen || old.color != color || old.fraction != fraction || old.press != press;
+  bool shouldRepaint(_Field old) => old.screen != screen || old.color != color || old.press != press;
 }
