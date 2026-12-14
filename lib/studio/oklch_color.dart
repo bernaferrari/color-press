@@ -1,5 +1,3 @@
-// Adapted from Chroma Folio. Copyright (c) 2019 Bernardo Ferrari.
-// MIT license, see the root LICENSE.
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
