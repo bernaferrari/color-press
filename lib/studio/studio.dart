@@ -2,6 +2,7 @@ import 'package:hive/hive.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../blocs/blocs.dart';
 import '../util/constants.dart';
@@ -245,6 +246,10 @@ class _StudioState() extends State<Studio> {
         PopupMenuButton<String>(
           tooltip: 'More tools',
           onSelected: (path) {
+            if (path == 'github') {
+              launchUrl(Uri.parse('https://github.com/bernaferrari/color-press'), mode: LaunchMode.externalApplication);
+              return;
+            }
             if (path == '/singleColor') cubit.updateSelected(selected);
             Navigator.pushNamed(context, path);
           },
@@ -252,6 +257,7 @@ class _StudioState() extends State<Studio> {
             PopupMenuItem(value: '/singleColor', child: Text('Color library & templates')),
             PopupMenuItem(value: '/multiColor', child: Text('Advanced comparison')),
             PopupMenuItem(value: '/settings', child: Text('Settings & about')),
+            PopupMenuItem(value: 'github', child: Text('View on GitHub ↗')),
           ],
         ),
       ],
