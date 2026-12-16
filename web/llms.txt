@@ -1,0 +1,7 @@
+# Color Press
+
+> Build four-color palettes for artwork and check paper and ink contrast. The CLI and MCP server run locally.
+
+- [Agent guide](https://raw.githubusercontent.com/bernaferrari/color-press/main/web/agents.md)
+- [JSON schemas](https://raw.githubusercontent.com/bernaferrari/color-press/main/web/agent-manifest.json)
+- [Installable skill](https://raw.githubusercontent.com/bernaferrari/color-press/main/skills/color-press/SKILL.md)

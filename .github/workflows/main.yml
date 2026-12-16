@@ -14,6 +14,9 @@ jobs:
           flutter-version: a7332952da911b544f42896b000fd1362565f7d0
       - run: flutter config --enable-web
       - run: flutter pub get
+      - run: bash core/build.sh
+      - run: git diff --exit-code -- web/agent-manifest.json
+      - run: npx --yes --package="file:$PWD/web/color-press.tgz" color-press preview --seed E8A317
       - run: flutter analyze
       - run: flutter test
       - run: flutter build web --no-web-resources-cdn

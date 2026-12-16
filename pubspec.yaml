@@ -8,6 +8,8 @@ environment:
   sdk: ">=3.14.0-0 <4.0.0"
 
 dependencies:
+  color_press_core:
+    path: core
   bloc: ^9.2.3
   color_blindness: ^0.3.1
   cupertino_ui: ^1.1.8

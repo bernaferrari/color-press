@@ -1,6 +1,6 @@
 # Privacy in Color Press
 
-Color Press stores your palette and settings locally on your device or in your browser. The app does not require an account, send your palettes to a server or include analytics.
+Color Press stores your palette and settings locally on your device or in your browser. The app has no accounts or analytics. When you open a shared palette link, its four color values are part of the URL sent to the web host.
 
 You can clear saved data by clearing the app’s storage or the website’s data in your browser. Copies you exported or shared remain wherever you saved or sent them.
 

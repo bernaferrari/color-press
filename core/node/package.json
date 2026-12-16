@@ -1,0 +1,8 @@
+{
+  "name": "color-press",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "bin": {"color-press": "cli.cjs"},
+  "files": ["cli.cjs", "engine.cjs"]
+}

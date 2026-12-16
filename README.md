@@ -16,6 +16,16 @@ Start with a curated palette or generate a Material 3 theme. Pick a swatch, turn
 
 Your palette is [saved locally](privacy_policy.md).
 
+## Use with agents
+
+Build four-color palettes for artwork and check paper and ink contrast from a terminal with Node and npm.
+
+```sh
+npx --yes https://raw.githubusercontent.com/bernaferrari/color-press/main/web/color-press.tgz generate --seed E8A317 --variant expressive --brightness dark --json
+```
+
+Open **Export** to copy a link or import a palette. The hosted demo updates separately. See the [CLI and MCP guide](web/agents.md), [input schemas](web/agent-manifest.json) and [agent skill](skills/color-press/SKILL.md). For Codex, copy the skill folder to `~/.codex/skills/color-press`.
+
 ## Run locally
 
 Use Flutter with Dart 3.14 or newer. This project was tested with [Flutter revision a7332952da](https://github.com/flutter/flutter/commit/a7332952da911b544f42896b000fd1362565f7d0).

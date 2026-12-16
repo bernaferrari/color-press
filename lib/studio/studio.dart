@@ -1,3 +1,7 @@
+import 'package:color_press_core/engine.dart' show exportPalette;
+
+import '../palette_link.dart';
+
 import 'package:hive/hive.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -162,15 +166,10 @@ class _StudioState() extends State<Studio> {
             ),
             const SizedBox(height: 12),
             for (final (title, data) in [
-              ('HEX values', colors.values.map((c) => '#${hex(c)}').join(', ')),
-              (
-                'CSS variables',
-                ':root {\n${roles.map((r) => '  --${r.name.toLowerCase()}: #${hex(colors[r]!)};').join('\n')}\n}',
-              ),
-              (
-                'Flutter colors',
-                roles.map((r) => 'const ${r.name.toLowerCase()} = Color(0xFF${hex(colors[r]!)});').join('\n'),
-              ),
+              ('Copy link', Recipe(valuesOf(colors)).url.toString()),
+              ('HEX values', exportPalette(Recipe(valuesOf(colors)), 'hex')),
+              ('CSS variables', exportPalette(Recipe(valuesOf(colors)), 'css')),
+              ('Flutter colors', exportPalette(Recipe(valuesOf(colors)), 'flutter')),
             ])
               ListTile(
                 title: Text(title),
@@ -180,6 +179,21 @@ class _StudioState() extends State<Studio> {
                   copy(data, title);
                 },
               ),
+            ListTile(
+              title: const Text('Import palette'),
+              trailing: const Icon(Icons.file_open_outlined),
+              onTap: () async {
+                Navigator.pop(ctx);
+                final recipe = await askForPalette(context);
+                if (recipe != null && mounted) {
+                  setState(() {
+                    draft = null;
+                    selections.clear();
+                  });
+                  cubit.updateAllColors(ignoreLock: true, colors: palette(recipe.colors));
+                }
+              },
+            ),
             ListTile(
               title: const Text('More formats'),
               subtitle: const Text('Android, Swift, Objective-C'),

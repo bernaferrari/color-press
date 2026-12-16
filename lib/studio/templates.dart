@@ -1,3 +1,4 @@
+import 'package:color_press_core/engine.dart' show materialColors;
 import 'package:material_ui/material_ui.dart';
 
 import '../util/constants.dart';
@@ -5,14 +6,7 @@ import 'palette.dart';
 import 'picker.dart';
 
 Palette materialPalette(Color seed, DynamicSchemeVariant style, Brightness brightness) {
-  final scheme = ColorScheme.fromSeed(seedColor: seed, brightness: brightness, dynamicSchemeVariant: style);
-  // The artwork uses Background as paper and Surface as ink.
-  return {
-    ColorType.Primary: scheme.primary,
-    ColorType.Secondary: scheme.secondary,
-    ColorType.Background: scheme.surface,
-    ColorType.Surface: scheme.onSurface,
-  };
+  return palette(materialColors(seed.toARGB32(), style.name, brightness == Brightness.dark));
 }
 
 const _styles = {

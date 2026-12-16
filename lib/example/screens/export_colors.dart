@@ -1,3 +1,4 @@
+import 'package:color_press_core/engine.dart' show platformFormats;
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,30 +7,7 @@ import '../../blocs/colors_cubit.dart';
 import '../../studio/palette.dart';
 import '../../studio/picker.dart';
 
-Map<String, String> exportFormats(Palette colors) {
-  final tokens = {
-    for (final role in roles) role.name: colors[role]!,
-    for (final role in roles) 'On${role.name}': inkOn(colors[role]!),
-  };
-  String lines(String Function(String name, Color color) format) =>
-      tokens.entries.map((e) => format(e.key, e.value)).join('\n');
-  int channel(double value) => (value * 255).round();
-  return {
-    'Android · colors.xml':
-        '<resources>\n${lines((n, c) => '  <color name="color$n">#${hex(c)}</color>')}\n</resources>',
-    'Android · styles.xml': lines(
-      (n, c) => '<item name="${n == 'Background' ? 'android:colorBackground' : 'color$n'}">@color/color$n</item>',
-    ),
-    'Swift': lines(
-      (n, c) =>
-          'let color$n = UIColor(red: ${channel(c.r)}/255.0, green: ${channel(c.g)}/255.0, blue: ${channel(c.b)}/255.0, alpha: 1)',
-    ),
-    'Objective-C': lines(
-      (n, c) =>
-          'UIColor *color$n = [UIColor colorWithRed:${channel(c.r)}/255.0 green:${channel(c.g)}/255.0 blue:${channel(c.b)}/255.0 alpha:1];',
-    ),
-  };
-}
+Map<String, String> exportFormats(Palette colors) => platformFormats(valuesOf(colors));
 
 class const ExportColorsScreen({super.key}) extends StatelessWidget {
   @override
